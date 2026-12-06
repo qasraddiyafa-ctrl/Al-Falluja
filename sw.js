@@ -1,5 +1,5 @@
-const CACHE = 'product-search-dbz-v1';
-const APP_SHELL = ['./', './index.html'];
+const CACHE = 'product-search-dbz-v2';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
