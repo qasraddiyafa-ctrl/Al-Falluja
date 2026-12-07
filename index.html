@@ -233,12 +233,12 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .note-input{width:100%;height:34px;padding:0 10px;margin-bottom:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px;outline:none}
 .note-input:focus{border-color:var(--pri);background:var(--card)}
 
-.pdf-actions{display:flex;gap:8px;align-items:center}
-.btn-wa{flex:1;height:44px;border-radius:12px;border:0;background:var(--wa);color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,.28);transition:background .15s ease,transform .12s ease}
+.pdf-actions{display:flex;gap:8px;align-items:stretch}
+.btn-wa{flex:1;min-height:46px;padding:8px 12px;border-radius:12px;border:0;background:var(--wa);color:#fff;font:inherit;font-size:14px;font-weight:800;line-height:1.3;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 4px 12px rgba(22,163,74,.28);transition:background .15s ease,transform .12s ease}
 .btn-wa:hover{background:var(--wa2)}
 .btn-wa:active{transform:scale(.98)}
 .btn-wa svg{width:20px;height:20px;fill:currentColor;stroke:none}
-.btn-dl-pdf{flex:none;height:44px;padding:0 13px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-dl-pdf{flex:none;min-height:46px;padding:8px 13px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .btn-dl-pdf:hover{border-color:var(--pri);color:var(--pri)}
 .btn-dl-pdf svg{width:18px;height:18px}
 
@@ -255,11 +255,12 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .fname-ext{flex:none;background:var(--pri3);color:var(--pri2);font-weight:800;font-size:13.5px;padding:10px 12px;direction:ltr;border-right:1px solid var(--bd)}
 .fname-preview{font-size:12px;color:var(--mut);margin:0 0 14px;word-break:break-all}
 .fname-preview b{color:var(--tx)}
-.modal-actions{display:flex;gap:8px}
-.modal-btn{flex:1;height:42px;border-radius:11px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid transparent}
-.modal-btn.pri{background:var(--pri);color:#fff}
-.modal-btn.pri:hover{background:var(--pri2)}
-.modal-btn.sec{background:var(--bg);color:var(--tx);border-color:var(--bd)}
+.modal-actions{display:flex;align-items:stretch;gap:10px}
+.modal-btn{flex:1;min-height:44px;margin:0;padding:8px 12px;border-radius:11px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.modal-btn-pri{background:var(--pri);color:#fff}
+.modal-btn-pri:hover{background:var(--pri2)}
+.modal-btn-cancel{background:var(--bg);color:var(--tx);border-color:var(--bd)}
+.modal-btn-cancel:hover{border-color:var(--pri);color:var(--pri)}
 
 /* footer */
 footer{margin-top:30px;background:#0b2540;color:#cbd8e1;padding:26px 0 calc(84px + env(safe-area-inset-bottom))}
@@ -348,7 +349,7 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
  <div class="credit">
   <div class="credit-left">
    <b><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</b>
-   <span class="ver-badge">Version 4.2</span>
+   <span class="ver-badge">Version 4.3</span>
   </div>
   <span class="copy-txt">© 2026 · Product Search (DBZ)</span>
  </div>
@@ -382,13 +383,13 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
   <h4 id="pdfNameTitle">تسمية ملف الفاتورة (PDF)</h4>
   <p>اكتب الاسم الذي تريد حفظ الفاتورة به على جهازك، وسيتم تنزيلها بصيغة <b>.pdf</b> تلقائياً:</p>
   <div class="fname-row">
-   <input class="fname-input" id="pdfNameInput" type="text" maxlength="90" autocomplete="off" placeholder="مثال: فاتورة_خالد">
+   <input class="fname-input" id="pdfNameInput" type="text" dir="auto" maxlength="90" autocomplete="off" placeholder="مثال: فاتورة_خالد">
    <span class="fname-ext">.pdf</span>
   </div>
   <div class="fname-preview">اسم الملف النهائي: <b id="pdfNamePreview" dir="auto">invoice.pdf</b></div>
   <div class="modal-actions">
-   <button class="modal-btn pri" id="confirmPdfDlBtn">تحميل الملف (.pdf)</button>
-   <button class="modal-btn sec" id="cancelPdfDlBtn">إلغاء</button>
+   <button class="modal-btn modal-btn-pri" id="confirmPdfDlBtn">تحميل الملف (.pdf)</button>
+   <button class="modal-btn modal-btn-cancel" id="cancelPdfDlBtn">إلغاء</button>
   </div>
  </div>
 </div>
@@ -400,7 +401,7 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 4.2";
+var APP_VERSION = "Version 4.3";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var CART_KEY = "pp_cart_v2";
@@ -1713,7 +1714,9 @@ function renderInvoicePdfFile(m, inv, customFileName){
 
   var rightInnerH = rowsSummary.length * 21 + 44;
   var noteText = (cartState.note || '').trim();
-  var summaryTotalH = rightInnerH + (noteText ? 36 : 0);
+  var noteLines = noteText ? pdf.wrap('ملاحظة: ' + noteText, TW - 18, 9, true, 'rtl', 3) : [];
+  var noteBoxH = noteLines.length ? (12 + noteLines.length * 13) : 0;
+  var summaryTotalH = rightInnerH + (noteBoxH ? (noteBoxH + 10) : 0);
 
   if(y + 14 + summaryTotalH > FOOTER_LIMIT){
     drawHeader(false);
@@ -1756,10 +1759,13 @@ function renderInvoicePdfFile(m, inv, customFileName){
 
   y = boxTop + rightInnerH + 10;
 
-  if(noteText){
-    pdf.fillRect(M, y, TW, 26, '#f1f6fb');
-    pdf.strokeRect(M, y, TW, 26, '#dce6f0', 0.7);
-    pdf.text('ملاحظة: ' + noteText, pdf.W - M - 9, y + 13, 9, '#13202e', true, 'right', 'rtl');
+  if(noteLines.length){
+    pdf.fillRect(M, y, TW, noteBoxH, '#f1f6fb');
+    pdf.strokeRect(M, y, TW, noteBoxH, '#dce6f0', 0.7);
+    var nStartY = y + 12;
+    for(var nli = 0; nli < noteLines.length; nli++){
+      pdf.text(noteLines[nli], pdf.W - M - 9, nStartY + nli * 13, 9, '#13202e', true, 'right', 'rtl');
+    }
   }
 
   // Stamp vector footer on every page
@@ -1964,7 +1970,7 @@ function renderCart(){
       + '</div>'
       + '<div class="c-meta">'
       +   '<span>البيع: <b>' + fmt(p.s) + '</b> · الشراء: <b>' + fmt(p.b) + '</b></span>'
-      +   '<span class="c-item-profit' + pCls + '">' + pLabel + '<b>' + fmtSigned(ln.lineProfit) + '</b></span>'
+      +   '<span class="c-item-profit' + pCls + '">' + pLabel + '<b dir="ltr">' + fmtSigned(ln.lineProfit) + '</b></span>'
       + '</div>'
       + '</div>'
     );
@@ -1998,8 +2004,15 @@ function renderCart(){
   updateCartTotalsUI(m);
 
   $('globalDiscInput').addEventListener('input', function(e){
+    var mNow = computeCartMetrics();
+    var maxGlobal = Math.max(0, round2(mNow.grossTotal - mNow.itemDiscountTotal));
     var val = parseFloat(e.target.value);
-    cartState.globalDiscount = (isNaN(val) || val < 0) ? 0 : round2(val);
+    if(isNaN(val) || val < 0) val = 0;
+    if(val > maxGlobal){
+      val = maxGlobal;
+      e.target.value = val > 0 ? String(val) : '';
+    }
+    cartState.globalDiscount = round2(val);
     saveCart();
     updateCartTotalsUI();
   });
@@ -2027,7 +2040,7 @@ function updateCartTotalsUI(precomputed){
     if(netEl) netEl.textContent = fmt(ln.lineNet);
     if(profEl){
       profEl.className = 'c-item-profit' + (ln.lineProfit < 0 ? ' loss' : (ln.lineProfit === 0 ? ' zero' : ''));
-      profEl.innerHTML = (ln.lineProfit < 0 ? 'خسارة: ' : 'الربح: ') + '<b>' + fmtSigned(ln.lineProfit) + '</b>';
+      profEl.innerHTML = (ln.lineProfit < 0 ? 'خسارة: ' : 'الربح: ') + '<b dir="ltr">' + fmtSigned(ln.lineProfit) + '</b>';
     }
   }
 
@@ -2048,16 +2061,16 @@ function updateCartTotalsUI(precomputed){
 
   pBox.className = 'profit-box' + (m.profit < 0 ? ' loss' : (m.profit === 0 ? ' zero' : ''));
   if(m.profit < 0){
-    pMain.textContent = 'خسارة: ' + fmt(m.profit);
+    pMain.innerHTML = 'خسارة: <bdi dir="ltr">' + fmt(m.profit) + '</bdi>';
   } else if(m.profit === 0){
     pMain.textContent = 'ربحك الصافي: 0 (رأس المال)';
   } else {
-    pMain.textContent = 'ربحك الصافي: ' + fmtSigned(m.profit);
+    pMain.innerHTML = 'ربحك الصافي: <bdi dir="ltr">' + fmtSigned(m.profit) + '</bdi>';
   }
   pWarn.classList.toggle('show', m.hasZeroCost);
 }
 
-function getOrCreateInvoiceMeta(){
+function peekInvoiceMeta(){
   if(activeInvForCart) return activeInvForCart;
   var now = new Date();
   var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
@@ -2065,13 +2078,21 @@ function getOrCreateInvoiceMeta(){
   try {
     var st = JSON.parse(localStorage.getItem(INV_SEQ_KEY) || 'null');
     if(st && st.date === today && Number(st.seq) >= 1) seq = Number(st.seq) + 1;
-    localStorage.setItem(INV_SEQ_KEY, JSON.stringify({ date: today, seq: seq }));
   } catch(_){}
-  activeInvForCart = {
+  return {
     num: String(seq).padStart(3, '0'),
+    seq: seq,
     date: today,
     time: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
   };
+}
+function getOrCreateInvoiceMeta(){
+  if(activeInvForCart) return activeInvForCart;
+  var meta = peekInvoiceMeta();
+  try {
+    localStorage.setItem(INV_SEQ_KEY, JSON.stringify({ date: meta.date, seq: meta.seq }));
+  } catch(_){}
+  activeInvForCart = meta;
   return activeInvForCart;
 }
 
@@ -2136,7 +2157,7 @@ function sharePdfToWhatsApp(){
 }
 
 function updatePdfNamePreview(){
-  var inv = getOrCreateInvoiceMeta();
+  var inv = peekInvoiceMeta();
   var defBase = 'invoice-' + inv.date + '-' + inv.num;
   $('pdfNamePreview').textContent = sanitizePdfFileName($('pdfNameInput').value, defBase);
 }
@@ -2144,7 +2165,7 @@ function updatePdfNamePreview(){
 function openPdfNameModal(){
   if(!cartState.items.length) return;
   preloadPdfFonts().catch(function(){});
-  var inv = getOrCreateInvoiceMeta();
+  var inv = peekInvoiceMeta();
   var defBase = 'invoice-' + inv.date + '-' + inv.num;
   var inp = $('pdfNameInput');
   inp.value = defBase;
@@ -2504,11 +2525,25 @@ $('cartBody').addEventListener('click', function(e){
     cartState.items[idx].qty += 1;
     saveCart(); renderCart(); render();
   } else if(act === 'minus'){
-    if(cartState.items[idx].qty > 1) cartState.items[idx].qty -= 1;
-    else cartState.items.splice(idx, 1);
+    if(cartState.items[idx].qty > 1){
+      cartState.items[idx].qty -= 1;
+      var pm = productMap[code];
+      if(pm){
+        var maxG = round2(pm.s * cartState.items[idx].qty);
+        if(cartState.items[idx].discount > maxG) cartState.items[idx].discount = maxG;
+      }
+    } else {
+      cartState.items.splice(idx, 1);
+    }
+    var mAfter = computeCartMetrics();
+    var maxGlobal = round2(mAfter.grossTotal - mAfter.itemDiscountTotal);
+    if(cartState.globalDiscount > maxGlobal) cartState.globalDiscount = Math.max(0, maxGlobal);
     saveCart(); renderCart(); render();
   } else if(act === 'del'){
     cartState.items.splice(idx, 1);
+    var mDel = computeCartMetrics();
+    var maxGDel = round2(mDel.grossTotal - mDel.itemDiscountTotal);
+    if(cartState.globalDiscount > maxGDel) cartState.globalDiscount = Math.max(0, maxGDel);
     saveCart(); renderCart(); render();
   }
 });
@@ -2520,8 +2555,15 @@ $('cartBody').addEventListener('input', function(e){
   var code = itemEl.getAttribute('data-ccode');
   var item = getCartItem(code);
   if(!item) return;
+  var p = productMap[code];
+  var maxLine = p ? round2(p.s * item.qty) : 0;
   var val = parseFloat(e.target.value);
-  item.discount = (isNaN(val) || val < 0) ? 0 : round2(val);
+  if(isNaN(val) || val < 0) val = 0;
+  if(val > maxLine){
+    val = maxLine;
+    e.target.value = val > 0 ? String(val) : '';
+  }
+  item.discount = round2(val);
   saveCart();
   updateCartTotalsUI();
 });
@@ -2607,6 +2649,11 @@ $('confirmPdfDlBtn').onclick = confirmPdfDownload;
 $('cancelPdfDlBtn').onclick = closePdfNameModal;
 $('pdfNameModal').addEventListener('click', function(e){
   if(e.target === $('pdfNameModal')) closePdfNameModal();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  if($('pdfNameModal').classList.contains('open')) closePdfNameModal();
+  else if($('cartSheet').classList.contains('open')) closeCart();
 });
 
 init();
