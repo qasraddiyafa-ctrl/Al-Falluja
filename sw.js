@@ -1,10 +1,6 @@
-const CACHE = 'product-search-dbz-v4';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'product-search-dbz-v4.1';
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
-  );
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -17,38 +13,20 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Strict network-first (store has Wi-Fi, ensures fresh updates immediately while keeping PWA installable)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-
-  // Cache Brotli CDN scripts after first successful load (cache-first)
-  if (url.hostname === 'esm.sh' || url.hostname === 'cdn.jsdelivr.net') {
-    event.respondWith(
-      caches.open(CACHE).then((cache) =>
-        cache.match(event.request).then((cached) => {
-          if (cached) return cached;
-          return fetch(event.request).then((res) => {
-            if (res && res.ok) cache.put(event.request, res.clone());
-            return res;
-          });
-        })
-      )
-    );
-    return;
-  }
-
-  // Same-origin app shell (network-first, fallback to cache when offline)
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(event.request).then((m) => m || caches.match('./index.html')))
-    );
-  }
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((m) => m || caches.match('./index.html')))
+  );
 });
