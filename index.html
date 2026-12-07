@@ -242,6 +242,25 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .btn-dl-pdf:hover{border-color:var(--pri);color:var(--pri)}
 .btn-dl-pdf svg{width:18px;height:18px}
 
+/* PDF Rename Modal */
+.modal-backdrop{position:fixed;inset:0;z-index:70;background:rgba(7,18,30,.62);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 16px 16px;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:modalIn .18s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-card h4{margin:0 0 6px;font-size:16.5px;font-weight:800;color:var(--tx)}
+.modal-card p{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.55}
+.fname-row{display:flex;align-items:center;border:2px solid var(--bd);border-radius:12px;background:var(--bg);overflow:hidden;margin-bottom:8px}
+.fname-row:focus-within{border-color:var(--pri);background:var(--card)}
+.fname-input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:15px;font-weight:700;padding:10px 12px}
+.fname-ext{flex:none;background:var(--pri3);color:var(--pri2);font-weight:800;font-size:13.5px;padding:10px 12px;direction:ltr;border-right:1px solid var(--bd)}
+.fname-preview{font-size:12px;color:var(--mut);margin:0 0 14px;word-break:break-all}
+.fname-preview b{color:var(--tx)}
+.modal-actions{display:flex;gap:8px}
+.modal-btn{flex:1;height:42px;border-radius:11px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid transparent}
+.modal-btn.pri{background:var(--pri);color:#fff}
+.modal-btn.pri:hover{background:var(--pri2)}
+.modal-btn.sec{background:var(--bg);color:var(--tx);border-color:var(--bd)}
+
 /* footer */
 footer{margin-top:30px;background:#0b2540;color:#cbd8e1;padding:26px 0 calc(84px + env(safe-area-inset-bottom))}
 footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
@@ -329,7 +348,7 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
  <div class="credit">
   <div class="credit-left">
    <b><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</b>
-   <span class="ver-badge">Version 4.1</span>
+   <span class="ver-badge">Version 4.2</span>
   </div>
   <span class="copy-txt">© 2026 · Product Search (DBZ)</span>
  </div>
@@ -357,6 +376,23 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
  <div class="sheet-foot" id="cartFoot"></div>
 </section>
 
+<!-- PDF Filename Dialog -->
+<div class="modal-backdrop" id="pdfNameModal" role="dialog" aria-modal="true" aria-labelledby="pdfNameTitle">
+ <div class="modal-card">
+  <h4 id="pdfNameTitle">تسمية ملف الفاتورة (PDF)</h4>
+  <p>اكتب الاسم الذي تريد حفظ الفاتورة به على جهازك، وسيتم تنزيلها بصيغة <b>.pdf</b> تلقائياً:</p>
+  <div class="fname-row">
+   <input class="fname-input" id="pdfNameInput" type="text" maxlength="90" autocomplete="off" placeholder="مثال: فاتورة_خالد">
+   <span class="fname-ext">.pdf</span>
+  </div>
+  <div class="fname-preview">اسم الملف النهائي: <b id="pdfNamePreview" dir="auto">invoice.pdf</b></div>
+  <div class="modal-actions">
+   <button class="modal-btn pri" id="confirmPdfDlBtn">تحميل الملف (.pdf)</button>
+   <button class="modal-btn sec" id="cancelPdfDlBtn">إلغاء</button>
+  </div>
+ </div>
+</div>
+
 <button id="top" aria-label="إلى الأعلى"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <input id="file" type="file" hidden>
 
@@ -364,7 +400,7 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 4.1";
+var APP_VERSION = "Version 4.2";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var CART_KEY = "pp_cart_v2";
@@ -1043,260 +1079,588 @@ async function storageClear(){
   } catch(_){}
 }
 
-/* ===================== PURE-JS MULTI-PAGE A4 PDF 1.4 BUILDER (CRISP ARABIC RTL) ===================== */
-var PDF_FONT = "'Cairo','Segoe UI','Noto Sans Arabic',Tahoma,sans-serif";
+/* ===================== PURE-JS VECTOR PDF 1.4 ENGINE (TRUE ARABIC TRUETYPE FONTS — ZERO BLUR) ===================== */
+var pdfFonts = { regular: null, bold: null, promise: null };
 
-function dataUrlToUint8(dataUrl){
-  var b64 = dataUrl.split(',')[1];
-  var bin = atob(b64);
-  var out = new Uint8Array(bin.length);
-  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
-function buildPdfFromJpegs(pages){
-  // pages: [{ bytes: Uint8Array, w: number, h: number }]
-  var chunks = [];
-  var offsets = [];
-  var pos = 0;
-
-  function pushStr(s){
-    var b = new Uint8Array(s.length);
-    for(var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 0xff;
-    chunks.push(b);
-    pos += b.length;
-  }
-  function pushBytes(b){
-    chunks.push(b);
-    pos += b.length;
-  }
-  function startObj(id){
-    offsets.push({ id: id, off: pos });
-    pushStr(id + ' 0 obj\n');
-  }
-  function pad10(n){
-    var s = String(n);
-    while(s.length < 10) s = '0' + s;
-    return s;
+function parseTtfFont(buf){
+  var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var numTables = dv.getUint16(4, false);
+  var tables = Object.create(null);
+  for(var i = 0; i < numTables; i++){
+    var off = 12 + i * 16;
+    var tag = String.fromCharCode(buf[off], buf[off+1], buf[off+2], buf[off+3]);
+    tables[tag] = { offset: dv.getUint32(off + 8, false), length: dv.getUint32(off + 12, false) };
   }
 
-  pushStr('%PDF-1.4\n');
-  pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+  var hOff = tables['head'].offset;
+  var upm = dv.getUint16(hOff + 18, false);
+  var xmin = dv.getInt16(hOff + 36, false);
+  var ymin = dv.getInt16(hOff + 38, false);
+  var xmax = dv.getInt16(hOff + 40, false);
+  var ymax = dv.getInt16(hOff + 42, false);
 
-  var n = pages.length;
-  var pageIds = [];
-  for(var p = 0; p < n; p++) pageIds.push(3 + p * 3);
+  var hhOff = tables['hhea'].offset;
+  var ascent = dv.getInt16(hhOff + 4, false);
+  var descent = dv.getInt16(hhOff + 6, false);
+  var numHMetrics = dv.getUint16(hhOff + 34, false);
 
-  startObj(1);
-  pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  var mOff = tables['maxp'].offset;
+  var numGlyphs = dv.getUint16(mOff + 4, false);
 
-  startObj(2);
-  pushStr('<< /Type /Pages /Kids [ ' + pageIds.map(function(id){ return id + ' 0 R'; }).join(' ') + ' ] /Count ' + n + ' >>\nendobj\n');
-
-  var pw = '595.28', ph = '841.89';
-  for(var i = 0; i < n; i++){
-    var pg = pages[i];
-    var pageId = 3 + i * 3;
-    var imgId = 4 + i * 3;
-    var contId = 5 + i * 3;
-
-    startObj(pageId);
-    pushStr(
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] '
-      + '/Resources << /XObject << /Im0 ' + imgId + ' 0 R >> >> '
-      + '/Contents ' + contId + ' 0 R >>\nendobj\n'
-    );
-
-    startObj(imgId);
-    pushStr(
-      '<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h
-      + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode '
-      + '/Length ' + pg.bytes.length + ' >>\nstream\n'
-    );
-    pushBytes(pg.bytes);
-    pushStr('\nendstream\nendobj\n');
-
-    var contentStr = 'q\n' + pw + ' 0 0 ' + ph + ' 0 0 cm\n/Im0 Do\nQ\n';
-    startObj(contId);
-    pushStr('<< /Length ' + contentStr.length + ' >>\nstream\n' + contentStr + 'endstream\nendobj\n');
+  var hmOff = tables['hmtx'].offset;
+  var widths = new Array(numGlyphs);
+  var lastW = 500;
+  for(var g = 0; g < numGlyphs; g++){
+    if(g < numHMetrics){
+      var aw = dv.getUint16(hmOff + g * 4, false);
+      lastW = Math.round(aw * 1000 / upm);
+    }
+    widths[g] = lastW;
   }
 
-  var xrefPos = pos;
-  var totalObjs = 2 + n * 3;
-  pushStr('xref\n0 ' + (totalObjs + 1) + '\n');
-  pushStr('0000000000 65535 f \n');
-  offsets.sort(function(a, b){ return a.id - b.id; });
-  for(var k = 0; k < offsets.length; k++){
-    pushStr(pad10(offsets[k].off) + ' 00000 n \n');
-  }
-  pushStr('trailer\n<< /Size ' + (totalObjs + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
-
-  var out = new Uint8Array(pos);
-  var cur = 0;
-  for(var c = 0; c < chunks.length; c++){
-    out.set(chunks[c], cur);
-    cur += chunks[c].length;
-  }
-  return out;
-}
-
-function wrapCanvasText(ctx, text, maxW, maxLines){
-  var words = String(text || '').trim().split(/\s+/);
-  var lines = [];
-  var line = '';
-  for(var i = 0; i < words.length; i++){
-    var test = line ? (line + ' ' + words[i]) : words[i];
-    if(ctx.measureText(test).width <= maxW || !line){
-      line = test;
-    } else {
-      lines.push(line);
-      line = words[i];
-      if(maxLines && lines.length >= maxLines - 1) break;
+  var cmOff = tables['cmap'].offset;
+  var numSub = dv.getUint16(cmOff + 2, false);
+  var subOff = -1;
+  for(var s = 0; s < numSub; s++){
+    var rec = cmOff + 4 + s * 8;
+    var pid = dv.getUint16(rec, false);
+    var eid = dv.getUint16(rec + 2, false);
+    var rel = dv.getUint32(rec + 4, false);
+    var stPos = cmOff + rel;
+    var fmtNum = dv.getUint16(stPos, false);
+    if(fmtNum === 4 && ((pid === 3 && (eid === 1 || eid === 10)) || pid === 0)){
+      subOff = stPos;
+      if(pid === 3) break;
     }
   }
-  if(line) lines.push(line);
-  if(maxLines && lines.length > maxLines) lines = lines.slice(0, maxLines);
-  return lines;
-}
+  if(subOff < 0) throw new Error('TTF_CMAP_MISSING');
 
-function renderInvoicePdfFile(m, inv){
-  var W = 1240, H = 1754; // 150 DPI A4
-  var M = 56;
-  var TABLE_W = W - M * 2; // 1128px
-  // Columns right-to-left: #, Barcode, Name, Qty, UnitSell, Disc, Net, Cost, Profit
-  var colSpecs = [
-    { key: 'idx',    label: '#',          w: 48,  dir: 'ltr', align: 'center' },
-    { key: 'code',   label: 'الباركود',    w: 106, dir: 'ltr', align: 'center' },
-    { key: 'name',   label: 'اسم المنتج',  w: 334, dir: 'rtl', align: 'right'  },
-    { key: 'qty',    label: 'الكمية',      w: 76,  dir: 'ltr', align: 'center' },
-    { key: 'sell',   label: 'سعر البيع',   w: 114, dir: 'ltr', align: 'center' },
-    { key: 'disc',   label: 'الخصم',       w: 94,  dir: 'ltr', align: 'center' },
-    { key: 'net',    label: 'الصافي',      w: 120, dir: 'ltr', align: 'center' },
-    { key: 'cost',   label: 'الشراء',      w: 114, dir: 'ltr', align: 'center' },
-    { key: 'profit', label: 'الربح',       w: 122, dir: 'ltr', align: 'center' }
-  ];
-  // Compute xRight and xLeft for each column
-  var cursorX = W - M;
-  for(var ci = 0; ci < colSpecs.length; ci++){
-    colSpecs[ci].xRight = cursorX;
-    colSpecs[ci].xLeft = cursorX - colSpecs[ci].w;
-    colSpecs[ci].xMid = cursorX - colSpecs[ci].w / 2;
-    cursorX -= colSpecs[ci].w;
+  var segCount = dv.getUint16(subOff + 6, false) >> 1;
+  var endOff = subOff + 14;
+  var startOff = endOff + segCount * 2 + 2;
+  var deltaOff = startOff + segCount * 2;
+  var rangeOff = deltaOff + segCount * 2;
+  var cmap = Object.create(null);
+
+  for(var si = 0; si < segCount; si++){
+    var endC = dv.getUint16(endOff + si * 2, false);
+    var startC = dv.getUint16(startOff + si * 2, false);
+    var delta = dv.getInt16(deltaOff + si * 2, false);
+    var roPos = rangeOff + si * 2;
+    var ro = dv.getUint16(roPos, false);
+    if(startC === 0xFFFF) break;
+    for(var cp = startC; cp <= endC; cp++){
+      var gid = 0;
+      if(ro === 0){
+        gid = (cp + delta) & 0xFFFF;
+      } else {
+        var gPos = roPos + ro + (cp - startC) * 2;
+        gid = dv.getUint16(gPos, false);
+        if(gid !== 0) gid = (gid + delta) & 0xFFFF;
+      }
+      if(gid !== 0) cmap[cp] = gid;
+    }
   }
 
-  var canvases = [];
-  var ctx = null;
+  return {
+    bytes: buf,
+    upm: upm,
+    bbox: [Math.round(xmin*1000/upm), Math.round(ymin*1000/upm), Math.round(xmax*1000/upm), Math.round(ymax*1000/upm)],
+    ascent: Math.round(ascent*1000/upm),
+    descent: Math.round(descent*1000/upm),
+    numGlyphs: numGlyphs,
+    widths: widths,
+    cmap: cmap
+  };
+}
+
+function preloadPdfFonts(){
+  if(pdfFonts.regular && pdfFonts.bold) return Promise.resolve(true);
+  if(pdfFonts.promise) return pdfFonts.promise;
+  pdfFonts.promise = Promise.all([
+    fetch('./font-regular.ttf').then(function(r){ if(!r.ok) throw new Error('FONT_REG_' + r.status); return r.arrayBuffer(); }),
+    fetch('./font-bold.ttf').then(function(r){ if(!r.ok) throw new Error('FONT_BOLD_' + r.status); return r.arrayBuffer(); })
+  ]).then(function(arr){
+    pdfFonts.regular = parseTtfFont(new Uint8Array(arr[0]));
+    pdfFonts.bold = parseTtfFont(new Uint8Array(arr[1]));
+    return true;
+  }).catch(function(err){
+    pdfFonts.promise = null;
+    throw err;
+  });
+  return pdfFonts.promise;
+}
+
+/* Arabic Contextual Presentation Forms-B [isolated, final, initial, medial] */
+var AR_FORMS = {
+  0x0621:[0xFE80,0,0,0],       0x0622:[0xFE81,0xFE82,0,0],       0x0623:[0xFE83,0xFE84,0,0],
+  0x0624:[0xFE85,0xFE86,0,0],  0x0625:[0xFE87,0xFE88,0,0],       0x0626:[0xFE89,0xFE8A,0xFE8B,0xFE8C],
+  0x0627:[0xFE8D,0xFE8E,0,0],  0x0628:[0xFE8F,0xFE90,0xFE91,0xFE92], 0x0629:[0xFE93,0xFE94,0,0],
+  0x062A:[0xFE95,0xFE96,0xFE97,0xFE98], 0x062B:[0xFE99,0xFE9A,0xFE9B,0xFE9C], 0x062C:[0xFE9D,0xFE9E,0xFE9F,0xFEA0],
+  0x062D:[0xFEA1,0xFEA2,0xFEA3,0xFEA4], 0x062E:[0xFEA5,0xFEA6,0xFEA7,0xFEA8], 0x062F:[0xFEA9,0xFEAA,0,0],
+  0x0630:[0xFEAB,0xFEAC,0,0],  0x0631:[0xFEAD,0xFEAE,0,0],       0x0632:[0xFEAF,0xFEB0,0,0],
+  0x0633:[0xFEB1,0xFEB2,0xFEB3,0xFEB4], 0x0634:[0xFEB5,0xFEB6,0xFEB7,0xFEB8], 0x0635:[0xFEB9,0xFEBA,0xFEBB,0xFEBC],
+  0x0636:[0xFEBD,0xFEBE,0xFEBF,0xFEC0], 0x0637:[0xFEC1,0xFEC2,0xFEC3,0xFEC4], 0x0638:[0xFEC5,0xFEC6,0xFEC7,0xFEC8],
+  0x0639:[0xFEC9,0xFECA,0xFECB,0xFECC], 0x063A:[0xFECD,0xFECE,0xFECF,0xFED0], 0x0640:[0x0640,0x0640,0x0640,0x0640],
+  0x0641:[0xFED1,0xFED2,0xFED3,0xFED4], 0x0642:[0xFED5,0xFED6,0xFED7,0xFED8], 0x0643:[0xFED9,0xFEDA,0xFEDB,0xFEDC],
+  0x0644:[0xFEDD,0xFEDE,0xFEDF,0xFEE0], 0x0645:[0xFEE1,0xFEE2,0xFEE3,0xFEE4], 0x0646:[0xFEE5,0xFEE6,0xFEE7,0xFEE8],
+  0x0647:[0xFEE9,0xFEEA,0xFEEB,0xFEEC], 0x0648:[0xFEED,0xFEEE,0,0],       0x0649:[0xFEEF,0xFEF0,0,0],
+  0x064A:[0xFEF1,0xFEF2,0xFEF3,0xFEF4], 0x0671:[0xFE8D,0xFE8E,0,0],
+  0x06A9:[0xFED9,0xFEDA,0xFEDB,0xFEDC], 0x06CC:[0xFEF1,0xFEF2,0xFEF3,0xFEF4]
+};
+var LAM_ALEF = {
+  0x0622:[0xFEF5,0xFEF6], 0x0623:[0xFEF7,0xFEF8], 0x0625:[0xFEF9,0xFEFA], 0x0627:[0xFEFB,0xFEFC]
+};
+var MIRROR_CH = {'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<'};
+
+function cleanPdfInput(s){
+  s = String(s == null ? '' : s);
+  s = s.replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x660); });
+  s = s.replace(/[\u06F0-\u06F9]/g, function(c){ return String(c.charCodeAt(0) - 0x6F0); });
+  // Strip astral emojis/surrogates and control chars that have no glyph in BMP TTF
+  s = s.replace(/[\uD800-\uDFFF]/g, '');
+  s = s.replace(/[\u064B-\u065F\u0670]/g, '');
+  return s;
+}
+
+function shapeArabicLogical(text){
+  var s = cleanPdfInput(text);
+  var n = s.length;
+  var out = [];
+  for(var i = 0; i < n; i++){
+    var ch = s.charAt(i);
+    var cp = s.charCodeAt(i);
+    var f = AR_FORMS[cp];
+    if(!f){
+      out.push([ch, ch]);
+      continue;
+    }
+    var prevJoins = false;
+    if(out.length){
+      var prevOrigStr = out[out.length - 1][1];
+      var prevOrigCp = prevOrigStr.charCodeAt(prevOrigStr.length - 1);
+      var pf = AR_FORMS[prevOrigCp];
+      if(pf && pf[2]) prevJoins = true;
+    }
+    if(cp === 0x0644 && i + 1 < n && LAM_ALEF[s.charCodeAt(i + 1)]){
+      var lig = LAM_ALEF[s.charCodeAt(i + 1)];
+      out.push([String.fromCharCode(prevJoins ? lig[1] : lig[0]), ch + s.charAt(i + 1)]);
+      i++;
+      continue;
+    }
+    var nextJoins = false;
+    if(i + 1 < n){
+      var nf = AR_FORMS[s.charCodeAt(i + 1)];
+      if(nf && nf[1]) nextJoins = true;
+    }
+    var canPrev = prevJoins && !!f[1];
+    var canNext = nextJoins && !!f[2];
+    var shapedCp = f[0];
+    if(canPrev && canNext && f[3]) shapedCp = f[3];
+    else if(canPrev && f[1]) shapedCp = f[1];
+    else if(canNext && f[2]) shapedCp = f[2];
+    out.push([String.fromCharCode(shapedCp), ch]);
+  }
+  return out;
+}
+
+function bidiType(ch){
+  var cp = ch.charCodeAt(0);
+  if((cp >= 0x0600 && cp <= 0x06FF) || (cp >= 0xFE70 && cp <= 0xFEFF)) return 'R';
+  if((cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122)) return 'L';
+  if(cp >= 48 && cp <= 57) return 'EN';
+  if(ch === '+' || ch === '-' || ch === '\u2212') return 'ES';
+  if(ch === '.' || ch === ',' || ch === ':' || ch === '/') return 'CS';
+  return 'N';
+}
+
+function toVisualOrder(text, baseDir){
+  var shaped = shapeArabicLogical(text);
+  var n = shaped.length;
+  if(!n) return [];
+  if(baseDir === 'ltr'){
+    var hasR = false;
+    for(var c = 0; c < n; c++) if(bidiType(shaped[c][0]) === 'R'){ hasR = true; break; }
+    if(!hasR) return shaped;
+  }
+
+  var types = new Array(n);
+  for(var i = 0; i < n; i++) types[i] = bidiType(shaped[i][0]);
+
+  for(var i = 0; i < n; i++){
+    if(types[i] === 'ES' && i + 1 < n && types[i + 1] === 'EN'){
+      if(i === 0 || (types[i - 1] !== 'EN' && types[i - 1] !== 'L')) types[i] = 'EN';
+    }
+  }
+  for(var i = 1; i < n - 1; i++){
+    var ch = shaped[i][0];
+    if((types[i] === 'CS' || types[i] === 'ES' || ch === '-' || ch === '_')
+      && (types[i - 1] === 'L' || types[i - 1] === 'EN')
+      && (types[i + 1] === 'L' || types[i + 1] === 'EN')){
+      types[i] = (types[i - 1] === 'L' || types[i + 1] === 'L') ? 'L' : 'EN';
+    }
+  }
+  for(var i = 0; i < n - 1; i++){
+    if(shaped[i][0] === '#' && types[i + 1] === 'EN') types[i] = 'EN';
+  }
+
+  var strong = new Array(n);
+  for(var i = 0; i < n; i++){
+    strong[i] = types[i] === 'R' ? 'R' : ((types[i] === 'L' || types[i] === 'EN') ? 'L' : 'N');
+  }
+
+  var idx = 0;
+  while(idx < n){
+    if(strong[idx] !== 'N'){ idx++; continue; }
+    var j = idx;
+    while(j < n && strong[j] === 'N') j++;
+    var prevD = idx > 0 ? strong[idx - 1] : (baseDir === 'rtl' ? 'R' : 'L');
+    var nextD = j < n ? strong[j] : (baseDir === 'rtl' ? 'R' : 'L');
+    var hasSep = false;
+    for(var k = idx; k < j; k++){
+      var sc = shaped[k][0];
+      if(sc === '|' || sc === '\u00B7'){ hasSep = true; break; }
+    }
+    var fill = (prevD === nextD && !hasSep) ? prevD : (baseDir === 'rtl' ? 'R' : 'L');
+    for(var k = idx; k < j; k++) strong[k] = fill;
+    idx = j;
+  }
+
+  var runs = [];
+  idx = 0;
+  while(idx < n){
+    var d = strong[idx];
+    var end = idx;
+    while(end < n && strong[end] === d) end++;
+    var seg = shaped.slice(idx, end);
+    if(d === 'R'){
+      seg.reverse();
+      for(var r = 0; r < seg.length; r++){
+        var m = MIRROR_CH[seg[r][0]];
+        if(m) seg[r] = [m, seg[r][1]];
+      }
+    }
+    runs.push(seg);
+    idx = end;
+  }
+  if(baseDir === 'rtl') runs.reverse();
+
+  var res = [];
+  for(var ri = 0; ri < runs.length; ri++){
+    for(var rj = 0; rj < runs[ri].length; rj++) res.push(runs[ri][rj]);
+  }
+  return res;
+}
+
+function createVectorPdfDoc(fReg, fBold){
+  var W = 595.28, H = 841.89;
+  var pages = [];
+  var cur = null;
+  var usedGids = { F1: Object.create(null), F2: Object.create(null) };
+
+  function rgbStr(hex){
+    var h = hex.charAt(0) === '#' ? hex.slice(1) : hex;
+    var r = (parseInt(h.slice(0, 2), 16) / 255).toFixed(3);
+    var g = (parseInt(h.slice(2, 4), 16) / 255).toFixed(3);
+    var b = (parseInt(h.slice(4, 6), 16) / 255).toFixed(3);
+    return r + ' ' + g + ' ' + b;
+  }
+  function hex4(n){
+    var s = (n & 0xFFFF).toString(16).toUpperCase();
+    while(s.length < 4) s = '0' + s;
+    return s;
+  }
+  function gidFor(font, ch){
+    var cp = ch.charCodeAt(0);
+    var g = font.cmap[cp];
+    if(g) return g;
+    if(ch === '\u2212') return font.cmap[45] || 0;
+    return font.cmap[32] || 0;
+  }
+
+  var api = {
+    W: W,
+    H: H,
+    newPage: function(){
+      cur = [];
+      pages.push(cur);
+    },
+    pageCount: function(){ return pages.length; },
+    setPage: function(i){ cur = pages[i]; },
+    fillRect: function(x, yTop, w, h, color){
+      var yPdf = H - yTop - h;
+      cur.push(rgbStr(color) + ' rg ' + x.toFixed(2) + ' ' + yPdf.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f');
+    },
+    strokeRect: function(x, yTop, w, h, color, lw){
+      var yPdf = H - yTop - h;
+      cur.push(rgbStr(color) + ' RG ' + (lw || 0.7).toFixed(2) + ' w ' + x.toFixed(2) + ' ' + yPdf.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re S');
+    },
+    line: function(x1, y1Top, x2, y2Top, color, lw){
+      cur.push(rgbStr(color) + ' RG ' + (lw || 0.7).toFixed(2) + ' w ' + x1.toFixed(2) + ' ' + (H - y1Top).toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + (H - y2Top).toFixed(2) + ' l S');
+    },
+    measure: function(text, size, bold, baseDir){
+      var font = bold ? fBold : fReg;
+      var vis = toVisualOrder(text, baseDir || 'rtl');
+      var sum = 0;
+      for(var i = 0; i < vis.length; i++){
+        sum += font.widths[gidFor(font, vis[i][0])] || 500;
+      }
+      return sum * size / 1000;
+    },
+    wrap: function(text, maxW, size, bold, baseDir, maxLines){
+      var words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if(!words.length) return [''];
+      var lines = [];
+      var line = '';
+      for(var i = 0; i < words.length; i++){
+        var test = line ? (line + ' ' + words[i]) : words[i];
+        if(api.measure(test, size, bold, baseDir) <= maxW || !line){
+          line = test;
+        } else {
+          lines.push(line);
+          line = words[i];
+          if(maxLines && lines.length >= maxLines - 1){
+            // Join remaining words on the last allowed line if needed
+            for(var rest = i + 1; rest < words.length; rest++){
+              var t2 = line + ' ' + words[rest];
+              if(api.measure(t2, size, bold, baseDir) <= maxW) line = t2;
+              else break;
+            }
+            break;
+          }
+        }
+      }
+      if(line) lines.push(line);
+      return maxLines ? lines.slice(0, maxLines) : lines;
+    },
+    text: function(text, x, yMidTop, size, color, bold, align, baseDir){
+      var font = bold ? fBold : fReg;
+      var fname = bold ? 'F2' : 'F1';
+      var vis = toVisualOrder(text, baseDir || 'rtl');
+      if(!vis.length) return;
+      var hexParts = [];
+      var totalW = 0;
+      for(var i = 0; i < vis.length; i++){
+        var g = gidFor(font, vis[i][0]);
+        hexParts.push(hex4(g));
+        totalW += font.widths[g] || 500;
+        if(!usedGids[fname][g]) usedGids[fname][g] = vis[i][1];
+      }
+      var tw = totalW * size / 1000;
+      var tx = align === 'right' ? (x - tw) : (align === 'center' ? (x - tw / 2) : x);
+      var ty = H - yMidTop - size * 0.30;
+      cur.push('BT ' + rgbStr(color || '#13202e') + ' rg /' + fname + ' ' + size.toFixed(2) + ' Tf 1 0 0 1 ' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ' Tm <' + hexParts.join('') + '> Tj ET');
+    },
+    buildBytes: function(){
+      var chunks = [];
+      var offsets = [];
+      var pos = 0;
+
+      function pushStr(s){
+        var b = new Uint8Array(s.length);
+        for(var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 0xff;
+        chunks.push(b); pos += b.length;
+      }
+      function pushBytes(b){
+        chunks.push(b); pos += b.length;
+      }
+      function startObj(id){
+        offsets.push({ id: id, off: pos });
+        pushStr(id + ' 0 obj\n');
+      }
+      function pad10(n){
+        var s = String(n);
+        while(s.length < 10) s = '0' + s;
+        return s;
+      }
+      function buildToUnicode(mapObj){
+        var gids = Object.keys(mapObj).map(Number).sort(function(a, b){ return a - b; });
+        var lines = [
+          '/CIDInit /ProcSet findresource begin',
+          '12 dict begin',
+          'begincmap',
+          '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
+          '/CMapName /Adobe-Identity-UCS def',
+          '/CMapType 2 def',
+          '1 begincodespacerange',
+          '<0000> <FFFF>',
+          'endcodespacerange'
+        ];
+        for(var i = 0; i < gids.length; i += 100){
+          var slice = gids.slice(i, i + 100);
+          lines.push(slice.length + ' beginbfchar');
+          for(var j = 0; j < slice.length; j++){
+            var gid = slice[j];
+            var orig = mapObj[gid];
+            var uHex = '';
+            for(var k = 0; k < orig.length; k++) uHex += hex4(orig.charCodeAt(k));
+            lines.push('<' + hex4(gid) + '> <' + uHex + '>');
+          }
+          lines.push('endbfchar');
+        }
+        lines.push('endcmap', 'CMapName currentdict /CMap defineresource pop', 'end', 'end');
+        return lines.join('\n');
+      }
+
+      pushStr('%PDF-1.4\n');
+      pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+      var nPages = pages.length;
+      var pageIds = [];
+      for(var pi = 0; pi < nPages; pi++) pageIds.push(13 + pi * 2);
+
+      startObj(1);
+      pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      startObj(2);
+      pushStr('<< /Type /Pages /Kids [ ' + pageIds.map(function(id){ return id + ' 0 R'; }).join(' ') + ' ] /Count ' + nPages + ' >>\nendobj\n');
+
+      var fontSpecs = [
+        { base: 3, key: 'F1', font: fReg, ps: 'NotoArabicRegular' },
+        { base: 8, key: 'F2', font: fBold, ps: 'NotoArabicBold' }
+      ];
+      for(var fi = 0; fi < fontSpecs.length; fi++){
+        var fs = fontSpecs[fi];
+        var t0 = fs.base, cid = fs.base + 1, desc = fs.base + 2, ff2 = fs.base + 3, toun = fs.base + 4;
+        var f = fs.font;
+
+        startObj(t0);
+        pushStr('<< /Type /Font /Subtype /Type0 /BaseFont /' + fs.ps + ' /Encoding /Identity-H /DescendantFonts [ ' + cid + ' 0 R ] /ToUnicode ' + toun + ' 0 R >>\nendobj\n');
+
+        startObj(cid);
+        pushStr(
+          '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /' + fs.ps
+          + ' /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>'
+          + ' /FontDescriptor ' + desc + ' 0 R /CIDToGIDMap /Identity /DW 500 /W [ 0 [ ' + f.widths.join(' ') + ' ] ] >>\nendobj\n'
+        );
+
+        startObj(desc);
+        pushStr(
+          '<< /Type /FontDescriptor /FontName /' + fs.ps + ' /Flags 4'
+          + ' /FontBBox [ ' + f.bbox.join(' ') + ' ] /ItalicAngle 0'
+          + ' /Ascent ' + f.ascent + ' /Descent ' + f.descent + ' /CapHeight 714 /StemV 80'
+          + ' /FontFile2 ' + ff2 + ' 0 R >>\nendobj\n'
+        );
+
+        startObj(ff2);
+        pushStr('<< /Length ' + f.bytes.length + ' /Length1 ' + f.bytes.length + ' >>\nstream\n');
+        pushBytes(f.bytes);
+        pushStr('\nendstream\nendobj\n');
+
+        var tuStr = buildToUnicode(usedGids[fs.key]);
+        startObj(toun);
+        pushStr('<< /Length ' + tuStr.length + ' >>\nstream\n' + tuStr + '\nendstream\nendobj\n');
+      }
+
+      for(var p = 0; p < nPages; p++){
+        var pid = 13 + p * 2;
+        var cidPage = 14 + p * 2;
+        var streamStr = pages[p].join('\n') + '\n';
+        startObj(pid);
+        pushStr(
+          '<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ' + W.toFixed(2) + ' ' + H.toFixed(2) + ' ]'
+          + ' /Resources << /Font << /F1 3 0 R /F2 8 0 R >> >> /Contents ' + cidPage + ' 0 R >>\nendobj\n'
+        );
+        startObj(cidPage);
+        pushStr('<< /Length ' + streamStr.length + ' >>\nstream\n' + streamStr + 'endstream\nendobj\n');
+      }
+
+      var xrefPos = pos;
+      var totalObjs = 12 + nPages * 2;
+      pushStr('xref\n0 ' + (totalObjs + 1) + '\n0000000000 65535 f \n');
+      offsets.sort(function(a, b){ return a.id - b.id; });
+      for(var oi = 0; oi < offsets.length; oi++){
+        pushStr(pad10(offsets[oi].off) + ' 00000 n \n');
+      }
+      pushStr('trailer\n<< /Size ' + (totalObjs + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+
+      var out = new Uint8Array(pos);
+      var curPos = 0;
+      for(var ci = 0; ci < chunks.length; ci++){
+        out.set(chunks[ci], curPos);
+        curPos += chunks[ci].length;
+      }
+      return out;
+    }
+  };
+  return api;
+}
+
+function sanitizePdfFileName(raw, fallbackBase){
+  var s = String(raw || '').trim();
+  s = s.replace(/\.pdf$/i, '').trim();
+  s = s.replace(/[\\/:*?"<>|\x00-\x1F]+/g, '-').replace(/\s+/g, ' ').replace(/^[.\-]+|[.\-]+$/g, '').trim();
+  if(!s) s = fallbackBase;
+  return s + '.pdf';
+}
+
+function renderInvoicePdfFile(m, inv, customFileName){
+  if(!pdfFonts.regular || !pdfFonts.bold){
+    throw new Error('FONTS_NOT_READY');
+  }
+  var pdf = createVectorPdfDoc(pdfFonts.regular, pdfFonts.bold);
+  var M = 27.0;
+  var TW = pdf.W - M * 2; // 541.28 pt
+  var FOOTER_LIMIT = pdf.H - 42;
+
+  var colDefs = [
+    { lbl: '#',          w: 24.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الباركود',    w: 50.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'اسم المنتج',  w: 162.0, align: 'right',  dir: 'rtl' },
+    { lbl: 'الكمية',      w: 37.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'سعر البيع',   w: 55.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الخصم',       w: 45.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الصافي',      w: 58.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الشراء',      w: 54.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الربح',       w: 56.28, align: 'center', dir: 'ltr' }
+  ];
+  var cx = pdf.W - M;
+  for(var ci = 0; ci < colDefs.length; ci++){
+    colDefs[ci].xR = cx;
+    colDefs[ci].xL = cx - colDefs[ci].w;
+    colDefs[ci].xM = cx - colDefs[ci].w / 2;
+    cx -= colDefs[ci].w;
+  }
+
   var y = 0;
-  var FOOTER_LIMIT = H - 86;
 
   function drawHeader(isFirst){
-    var cv = document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    canvases.push(cv);
-    ctx = cv.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = 'middle';
-
+    pdf.newPage();
     if(isFirst){
-      // Deep Royal Navy executive header
-      ctx.fillStyle = '#0b2540';
-      ctx.fillRect(0, 0, W, 178);
-      // Muted Champagne Gold accent bar
-      ctx.fillStyle = '#c5a255';
-      ctx.fillRect(0, 178, W, 6);
+      pdf.fillRect(0, 0, pdf.W, 84, '#0b2540');
+      pdf.fillRect(0, 84, pdf.W, 3, '#c5a255');
 
-      // Right side: Title
-      ctx.direction = 'rtl';
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 42px ' + PDF_FONT;
-      ctx.fillText('فاتورة بيع', W - M, 70);
+      pdf.text('فاتورة بيع', pdf.W - M, 31, 20, '#ffffff', true, 'right', 'rtl');
+      pdf.text('نسخة أرشفة تفصيلية - للإدخال في برنامج دفتري', pdf.W - M, 60, 9.5, '#cbd8e1', false, 'right', 'rtl');
 
-      ctx.fillStyle = '#cbd8e1';
-      ctx.font = '600 20px ' + PDF_FONT;
-      ctx.fillText('نسخة أرشفة تفصيلية — للإدخال في برنامج دفتري', W - M, 126);
+      pdf.fillRect(M, 15, 170, 54, '#133355');
+      pdf.strokeRect(M, 15, 170, 54, '#c5a255', 0.9);
+      pdf.text('فاتورة رقم #' + inv.num, M + 160, 31, 11.5, '#f4dfa4', true, 'right', 'rtl');
+      pdf.text('التاريخ: ' + inv.date + ' | ' + inv.time, M + 160, 53, 8.6, '#ffffff', false, 'right', 'rtl');
 
-      // Left side: Invoice meta box
-      ctx.fillStyle = 'rgba(255,255,255,0.09)';
-      ctx.fillRect(M, 32, 340, 114);
-      ctx.strokeStyle = 'rgba(197,162,85,0.55)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(M, 32, 340, 114);
-
-      ctx.direction = 'rtl';
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#f4dfa4';
-      ctx.font = '800 24px ' + PDF_FONT;
-      ctx.fillText('فاتورة رقم #' + inv.num, M + 322, 66);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '600 18px ' + PDF_FONT;
-      ctx.fillText('التاريخ: ' + inv.date + '  |  ' + inv.time, M + 322, 112);
-
-      // Compact metadata strip below header
-      y = 208;
-      ctx.fillStyle = '#f1f6fb';
-      ctx.fillRect(M, y, TABLE_W, 50);
-      ctx.strokeStyle = '#dce6f0';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(M, y, TABLE_W, 50);
-
-      ctx.direction = 'rtl';
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#13202e';
-      ctx.font = '700 18px ' + PDF_FONT;
-      ctx.fillText('عدد الأصناف: ' + m.lines.length + '     |     إجمالي القطع: ' + m.totalUnits, W - M - 18, y + 26);
-
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#5f7186';
-      ctx.font = '700 16px ' + PDF_FONT;
-      ctx.fillText('Product Search · ' + APP_VERSION, M + 18, y + 26);
-
-      y += 68;
+      y = 98;
+      pdf.fillRect(M, y, TW, 24, '#f1f6fb');
+      pdf.strokeRect(M, y, TW, 24, '#dce6f0', 0.7);
+      pdf.text('عدد الأصناف: ' + m.lines.length + '   |   إجمالي القطع: ' + m.totalUnits, pdf.W - M - 9, y + 12, 9, '#13202e', true, 'right', 'rtl');
+      pdf.text('Product Search · ' + APP_VERSION, M + 9, y + 12, 8.2, '#5f7186', true, 'left', 'ltr');
+      y += 33;
     } else {
-      ctx.fillStyle = '#0b2540';
-      ctx.fillRect(0, 0, W, 88);
-      ctx.fillStyle = '#c5a255';
-      ctx.fillRect(0, 88, W, 4);
-
-      ctx.direction = 'rtl';
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 26px ' + PDF_FONT;
-      ctx.fillText('فاتورة بيع #' + inv.num + ' (تابع)', W - M, 45);
-
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#cbd8e1';
-      ctx.font = '600 18px ' + PDF_FONT;
-      ctx.fillText(inv.date + '  ' + inv.time, M, 45);
-
-      y = 116;
+      pdf.fillRect(0, 0, pdf.W, 44, '#0b2540');
+      pdf.fillRect(0, 44, pdf.W, 2, '#c5a255');
+      pdf.text('فاتورة بيع #' + inv.num + ' (تابع)', pdf.W - M, 22, 13, '#ffffff', true, 'right', 'rtl');
+      pdf.text(inv.date + '  |  ' + inv.time, M, 22, 8.8, '#cbd8e1', false, 'left', 'ltr');
+      y = 58;
     }
   }
 
   function drawTableHeader(){
-    var hdrH = 48;
-    ctx.fillStyle = '#123659';
-    ctx.fillRect(M, y, TABLE_W, hdrH);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 18px ' + PDF_FONT;
-    for(var i = 0; i < colSpecs.length; i++){
-      var col = colSpecs[i];
-      ctx.direction = 'rtl';
-      ctx.textAlign = col.align === 'right' ? 'right' : 'center';
-      var tx = col.align === 'right' ? (col.xRight - 12) : col.xMid;
-      ctx.fillText(col.label, tx, y + hdrH / 2 + 1);
-      if(i > 0){
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(col.xRight, y);
-        ctx.lineTo(col.xRight, y + hdrH);
-        ctx.stroke();
-      }
+    var hdrH = 24;
+    pdf.fillRect(M, y, TW, hdrH, '#123659');
+    for(var i = 0; i < colDefs.length; i++){
+      var col = colDefs[i];
+      var tx = col.align === 'right' ? (col.xR - 6) : col.xM;
+      pdf.text(col.lbl, tx, y + hdrH / 2, 8.8, '#ffffff', true, col.align, 'rtl');
+      if(i > 0) pdf.line(col.xR, y, col.xR, y + hdrH, '#3b5d80', 0.5);
     }
     y += hdrH;
   }
@@ -1307,208 +1671,109 @@ function renderInvoicePdfFile(m, inv){
   for(var idx = 0; idx < m.lines.length; idx++){
     var ln = m.lines[idx];
     var p = ln.p;
-
-    ctx.font = '700 18px ' + PDF_FONT;
-    var nameLines = wrapCanvasText(ctx, p.n, colSpecs[2].w - 22, 3);
-    var rowH = Math.max(46, 20 + nameLines.length * 25);
+    var nameLines = pdf.wrap(p.n, colDefs[2].w - 11, 8.8, true, 'rtl', 3);
+    var rowH = Math.max(23, 10 + nameLines.length * 12.5);
 
     if(y + rowH > FOOTER_LIMIT){
       drawHeader(false);
       drawTableHeader();
     }
 
-    ctx.fillStyle = (idx % 2 === 0) ? '#ffffff' : '#f7fafd';
-    ctx.fillRect(M, y, TABLE_W, rowH);
-    ctx.strokeStyle = '#dce6f0';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(M, y, TABLE_W, rowH);
-
-    // Vertical dividers
-    for(var vi = 1; vi < colSpecs.length; vi++){
-      ctx.beginPath();
-      ctx.moveTo(colSpecs[vi].xRight, y);
-      ctx.lineTo(colSpecs[vi].xRight, y + rowH);
-      ctx.stroke();
+    pdf.fillRect(M, y, TW, rowH, (idx % 2 === 0) ? '#ffffff' : '#f7fafd');
+    pdf.strokeRect(M, y, TW, rowH, '#dce6f0', 0.5);
+    for(var vi = 1; vi < colDefs.length; vi++){
+      pdf.line(colDefs[vi].xR, y, colDefs[vi].xR, y + rowH, '#dce6f0', 0.5);
     }
 
-    var midY = y + rowH / 2 + 1;
+    var midY = y + rowH / 2;
+    pdf.text(String(idx + 1), colDefs[0].xM, midY, 8.4, '#5f7186', true, 'center', 'ltr');
+    pdf.text(String(p.c), colDefs[1].xM, midY, 8.6, '#125a9e', true, 'center', 'ltr');
 
-    // 0: #
-    ctx.direction = 'ltr'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#5f7186'; ctx.font = '700 17px ' + PDF_FONT;
-    ctx.fillText(String(idx + 1), colSpecs[0].xMid, midY);
-
-    // 1: Barcode
-    ctx.fillStyle = '#125a9e'; ctx.font = '800 18px ' + PDF_FONT;
-    ctx.fillText(String(p.c), colSpecs[1].xMid, midY);
-
-    // 2: Product Name (RTL wrapped)
-    ctx.direction = 'rtl'; ctx.textAlign = 'right';
-    ctx.fillStyle = '#13202e'; ctx.font = '700 18px ' + PDF_FONT;
-    var startNY = y + (rowH - (nameLines.length - 1) * 25) / 2 + 1;
+    var startNY = y + (rowH - (nameLines.length - 1) * 12.5) / 2;
     for(var nl = 0; nl < nameLines.length; nl++){
-      ctx.fillText(nameLines[nl], colSpecs[2].xRight - 11, startNY + nl * 25);
+      pdf.text(nameLines[nl], colDefs[2].xR - 5.5, startNY + nl * 12.5, 8.8, '#13202e', true, 'right', 'rtl');
     }
 
-    // 3: Qty
-    ctx.direction = 'ltr'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#13202e'; ctx.font = '800 18px ' + PDF_FONT;
-    ctx.fillText(String(ln.item.qty), colSpecs[3].xMid, midY);
-
-    // 4: Unit sell price
-    ctx.fillStyle = '#13202e'; ctx.font = '600 17px ' + PDF_FONT;
-    ctx.fillText(fmt(p.s), colSpecs[4].xMid, midY);
-
-    // 5: Item discount
-    ctx.fillStyle = ln.disc > 0 ? '#b42318' : '#94a3b8';
-    ctx.font = ln.disc > 0 ? ('700 17px ' + PDF_FONT) : ('600 17px ' + PDF_FONT);
-    ctx.fillText(ln.disc > 0 ? ('-' + fmt(ln.disc)) : '0', colSpecs[5].xMid, midY);
-
-    // 6: Line net
-    ctx.fillStyle = '#0b2540'; ctx.font = '800 18px ' + PDF_FONT;
-    ctx.fillText(fmt(ln.lineNet), colSpecs[6].xMid, midY);
-
-    // 7: Line purchase cost
-    ctx.fillStyle = '#9a5b00'; ctx.font = '700 17px ' + PDF_FONT;
-    ctx.fillText(fmt(ln.lineCost), colSpecs[7].xMid, midY);
-
-    // 8: Line profit
-    ctx.fillStyle = ln.lineProfit < 0 ? '#b42318' : (ln.lineProfit === 0 ? '#9a5b00' : '#0f6d3f');
-    ctx.font = '800 18px ' + PDF_FONT;
-    ctx.fillText(fmtSigned(ln.lineProfit), colSpecs[8].xMid, midY);
+    pdf.text(String(ln.item.qty), colDefs[3].xM, midY, 8.8, '#13202e', true, 'center', 'ltr');
+    pdf.text(fmt(p.s), colDefs[4].xM, midY, 8.5, '#13202e', false, 'center', 'ltr');
+    pdf.text(ln.disc > 0 ? ('-' + fmt(ln.disc)) : '0', colDefs[5].xM, midY, 8.5, ln.disc > 0 ? '#b42318' : '#94a3b8', ln.disc > 0, 'center', 'ltr');
+    pdf.text(fmt(ln.lineNet), colDefs[6].xM, midY, 8.8, '#0b2540', true, 'center', 'ltr');
+    pdf.text(fmt(ln.lineCost), colDefs[7].xM, midY, 8.5, '#9a5b00', true, 'center', 'ltr');
+    var pClr = ln.lineProfit < 0 ? '#b42318' : (ln.lineProfit === 0 ? '#9a5b00' : '#0f6d3f');
+    pdf.text(fmtSigned(ln.lineProfit), colDefs[8].xM, midY, 8.8, pClr, true, 'center', 'ltr');
 
     y += rowH;
   }
 
-  // Summary section height estimation
-  var sumLinesCount = 2 + (m.itemDiscountTotal > 0 ? 1 : 0) + (m.globalDisc > 0 ? 1 : 0) + (m.totalDiscount > 0 ? 1 : 0);
-  var noteText = (cartState.note || '').trim();
-  var summaryH = Math.max(230, sumLinesCount * 40 + 78) + (noteText ? 68 : 0);
-
-  if(y + 26 + summaryH > FOOTER_LIMIT){
-    drawHeader(false);
-  }
-  y += 26;
-
-  // Right column box: Sale & Discount totals (580px wide)
-  var boxGap = 24;
-  var rightBoxW = 580;
-  var leftBoxW = TABLE_W - rightBoxW - boxGap;
-  var rightBoxX = W - M - rightBoxW;
-  var leftBoxX = M;
-  var boxTop = y;
-
-  var rY = boxTop;
-  var rowsSummary = [
-    { lbl: 'المجموع قبل الخصم', val: fmt(m.grossTotal), clr: '#13202e' }
-  ];
+  // Summary block
+  var rowsSummary = [{ lbl: 'المجموع قبل الخصم', val: fmt(m.grossTotal), clr: '#13202e' }];
   if(m.itemDiscountTotal > 0) rowsSummary.push({ lbl: 'خصم الأصناف', val: '-' + fmt(m.itemDiscountTotal), clr: '#b42318' });
   if(m.globalDisc > 0) rowsSummary.push({ lbl: 'خصم عام على الفاتورة', val: '-' + fmt(m.globalDisc), clr: '#b42318' });
   if(m.totalDiscount > 0) rowsSummary.push({ lbl: 'إجمالي الخصم', val: '-' + fmt(m.totalDiscount), clr: '#b42318' });
 
-  var rightInnerH = rowsSummary.length * 42 + 78;
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(rightBoxX, boxTop, rightBoxW, rightInnerH);
-  ctx.strokeStyle = '#dce6f0';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(rightBoxX, boxTop, rightBoxW, rightInnerH);
+  var rightInnerH = rowsSummary.length * 21 + 44;
+  var noteText = (cartState.note || '').trim();
+  var summaryTotalH = rightInnerH + (noteText ? 36 : 0);
 
-  rY = boxTop + 26;
+  if(y + 14 + summaryTotalH > FOOTER_LIMIT){
+    drawHeader(false);
+  }
+  y += 14;
+
+  var boxGap = 12;
+  var rightBoxW = 280;
+  var leftBoxW = TW - rightBoxW - boxGap;
+  var rightBoxX = pdf.W - M - rightBoxW;
+  var leftBoxX = M;
+  var boxTop = y;
+
+  pdf.fillRect(rightBoxX, boxTop, rightBoxW, rightInnerH, '#f8fafc');
+  pdf.strokeRect(rightBoxX, boxTop, rightBoxW, rightInnerH, '#dce6f0', 0.7);
+
+  var rY = boxTop + 13;
   for(var sr = 0; sr < rowsSummary.length; sr++){
     var itemS = rowsSummary[sr];
-    ctx.direction = 'rtl'; ctx.textAlign = 'right';
-    ctx.fillStyle = '#475569'; ctx.font = '700 19px ' + PDF_FONT;
-    ctx.fillText(itemS.lbl, rightBoxX + rightBoxW - 18, rY);
-
-    ctx.direction = 'ltr'; ctx.textAlign = 'left';
-    ctx.fillStyle = itemS.clr; ctx.font = '800 20px ' + PDF_FONT;
-    ctx.fillText(itemS.val, rightBoxX + 18, rY);
-    rY += 42;
+    pdf.text(itemS.lbl, rightBoxX + rightBoxW - 9, rY, 9.2, '#475569', true, 'right', 'rtl');
+    pdf.text(itemS.val, rightBoxX + 9, rY, 9.6, itemS.clr, true, 'left', 'ltr');
+    rY += 21;
   }
 
-  // Highlighted Final Net Payable bar
-  var netBarY = boxTop + rowsSummary.length * 42 + 12;
-  ctx.fillStyle = '#0b2540';
-  ctx.fillRect(rightBoxX, netBarY, rightBoxW, 66);
-  ctx.direction = 'rtl'; ctx.textAlign = 'right';
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 22px ' + PDF_FONT;
-  ctx.fillText('الصافي النهائي (المدفوع)', rightBoxX + rightBoxW - 18, netBarY + 34);
-  ctx.direction = 'ltr'; ctx.textAlign = 'left';
-  ctx.fillStyle = '#f4dfa4'; ctx.font = '800 28px ' + PDF_FONT;
-  ctx.fillText(fmt(m.netTotal), rightBoxX + 18, netBarY + 34);
+  var netBarY = boxTop + rowsSummary.length * 21 + 8;
+  pdf.fillRect(rightBoxX, netBarY, rightBoxW, 36, '#0b2540');
+  pdf.text('الصافي النهائي (المدفوع)', rightBoxX + rightBoxW - 9, netBarY + 18, 10.5, '#ffffff', true, 'right', 'rtl');
+  pdf.text(fmt(m.netTotal), rightBoxX + 9, netBarY + 18, 13.5, '#f4dfa4', true, 'left', 'ltr');
 
-  // Left column box: Cost & Net Profit
-  ctx.fillStyle = '#fffbf0';
-  ctx.fillRect(leftBoxX, boxTop, leftBoxW, rightInnerH);
-  ctx.strokeStyle = '#ead8a7';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(leftBoxX, boxTop, leftBoxW, rightInnerH);
+  // Left box: Cost & Net Profit
+  pdf.fillRect(leftBoxX, boxTop, leftBoxW, rightInnerH, '#fffbf0');
+  pdf.strokeRect(leftBoxX, boxTop, leftBoxW, rightInnerH, '#ead8a7', 0.7);
+  pdf.text('إجمالي التكلفة (الشراء)', leftBoxX + leftBoxW - 9, boxTop + 18, 9.2, '#7a4b00', true, 'right', 'rtl');
+  pdf.text(fmt(m.totalCost), leftBoxX + 9, boxTop + 18, 11.5, '#9a5b00', true, 'left', 'ltr');
 
-  ctx.direction = 'rtl'; ctx.textAlign = 'right';
-  ctx.fillStyle = '#7a4b00'; ctx.font = '700 19px ' + PDF_FONT;
-  ctx.fillText('إجمالي التكلفة (الشراء)', leftBoxX + leftBoxW - 18, boxTop + 34);
-  ctx.direction = 'ltr'; ctx.textAlign = 'left';
-  ctx.fillStyle = '#9a5b00'; ctx.font = '800 24px ' + PDF_FONT;
-  ctx.fillText(fmt(m.totalCost), leftBoxX + 18, boxTop + 34);
-
-  // Profit badge inside left box
-  var profBarY = netBarY;
   var profBg = m.profit < 0 ? '#b42318' : (m.profit === 0 ? '#9a5b00' : '#0f6d3f');
-  ctx.fillStyle = profBg;
-  ctx.fillRect(leftBoxX, profBarY, leftBoxW, 66);
-  ctx.direction = 'rtl'; ctx.textAlign = 'right';
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 22px ' + PDF_FONT;
-  ctx.fillText(m.profit < 0 ? 'خسارة الفاتورة' : 'ربحك الصافي', leftBoxX + leftBoxW - 18, profBarY + 34);
-  ctx.direction = 'ltr'; ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 28px ' + PDF_FONT;
-  ctx.fillText(fmtSigned(m.profit), leftBoxX + 18, profBarY + 34);
+  pdf.fillRect(leftBoxX, netBarY, leftBoxW, 36, profBg);
+  pdf.text(m.profit < 0 ? 'خسارة الفاتورة' : 'ربحك الصافي', leftBoxX + leftBoxW - 9, netBarY + 18, 10.5, '#ffffff', true, 'right', 'rtl');
+  pdf.text(fmtSigned(m.profit), leftBoxX + 9, netBarY + 18, 13.5, '#ffffff', true, 'left', 'ltr');
 
-  y = boxTop + rightInnerH + 16;
+  y = boxTop + rightInnerH + 10;
 
-  // Optional note bar
   if(noteText){
-    ctx.fillStyle = '#f1f6fb';
-    ctx.fillRect(M, y, TABLE_W, 54);
-    ctx.strokeStyle = '#dce6f0';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(M, y, TABLE_W, 54);
-    ctx.direction = 'rtl'; ctx.textAlign = 'right';
-    ctx.fillStyle = '#13202e'; ctx.font = '700 18px ' + PDF_FONT;
-    ctx.fillText('ملاحظة: ' + noteText, W - M - 16, y + 28);
+    pdf.fillRect(M, y, TW, 26, '#f1f6fb');
+    pdf.strokeRect(M, y, TW, 26, '#dce6f0', 0.7);
+    pdf.text('ملاحظة: ' + noteText, pdf.W - M - 9, y + 13, 9, '#13202e', true, 'right', 'rtl');
   }
 
-  // Stamp page footers on every page
-  var totalPages = canvases.length;
-  var jpegPages = [];
+  // Stamp vector footer on every page
+  var totalPages = pdf.pageCount();
   for(var pi = 0; pi < totalPages; pi++){
-    var c = canvases[pi];
-    var fctx = c.getContext('2d');
-    fctx.strokeStyle = '#dce6f0';
-    fctx.lineWidth = 1.5;
-    fctx.beginPath();
-    fctx.moveTo(M, H - 62);
-    fctx.lineTo(W - M, H - 62);
-    fctx.stroke();
-
-    fctx.textBaseline = 'middle';
-    fctx.direction = 'rtl';
-    fctx.textAlign = 'right';
-    fctx.fillStyle = '#5f7186';
-    fctx.font = '600 16px ' + PDF_FONT;
-    fctx.fillText('للأرشفة والإدخال في برنامج دفتري · صفحة ' + (pi + 1) + ' من ' + totalPages, W - M, H - 34);
-
-    fctx.direction = 'ltr';
-    fctx.textAlign = 'left';
-    fctx.fillStyle = '#5f7186';
-    fctx.font = '700 15px ' + PDF_FONT;
-    fctx.fillText('Developed by Khaled · ' + APP_VERSION, M, H - 34);
-
-    var dataUrl = c.toDataURL('image/jpeg', 0.92);
-    jpegPages.push({ bytes: dataUrlToUint8(dataUrl), w: W, h: H });
+    pdf.setPage(pi);
+    pdf.line(M, pdf.H - 30, pdf.W - M, pdf.H - 30, '#dce6f0', 0.7);
+    pdf.text('للأرشفة والإدخال في برنامج دفتري · صفحة ' + (pi + 1) + ' من ' + totalPages, pdf.W - M, pdf.H - 16, 8, '#5f7186', false, 'right', 'rtl');
+    pdf.text('Developed by Khaled · ' + APP_VERSION, M, pdf.H - 16, 7.8, '#5f7186', true, 'left', 'ltr');
   }
 
-  var pdfBytes = buildPdfFromJpegs(jpegPages);
-  var fileName = 'invoice-' + inv.date + '-' + inv.num + '.pdf';
+  var pdfBytes = pdf.buildBytes();
+  var defaultBase = 'invoice-' + inv.date + '-' + inv.num;
+  var fileName = sanitizePdfFileName(customFileName, defaultBase);
   return new File([pdfBytes], fileName, { type: 'application/pdf' });
 }
 
@@ -1727,7 +1992,7 @@ function renderCart(){
     +     '<svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>'
     +     'مشاركة فاتورة PDF على واتساب'
     +   '</button>'
-    +   '<button class="btn-dl-pdf" id="dlPdfBtn" title="تحميل الفاتورة كملف PDF"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>PDF</button>'
+    +   '<button class="btn-dl-pdf" id="dlPdfBtn" title="تسمية وتحميل الفاتورة كملف PDF"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>تحميل PDF</button>'
     + '</div>';
 
   updateCartTotalsUI(m);
@@ -1743,7 +2008,7 @@ function renderCart(){
     saveCart();
   });
   $('shareWaPdfBtn').onclick = sharePdfToWhatsApp;
-  $('dlPdfBtn').onclick = downloadPdfDirectly;
+  $('dlPdfBtn').onclick = openPdfNameModal;
 }
 function updateCartTotalsUI(precomputed){
   var m = precomputed || computeCartMetrics();
@@ -1810,12 +2075,26 @@ function getOrCreateInvoiceMeta(){
   return activeInvForCart;
 }
 
+function showFontMissingMsg(){
+  $('waWebLink').style.display = 'none';
+  $('waSentMsg').textContent = 'تعذّر تحميل خطوط الـ PDF — تأكد من رفع font-regular.ttf و font-bold.ttf على GitHub واتصال الإنترنت.';
+  $('waSentBar').classList.add('show');
+}
+
 function sharePdfToWhatsApp(){
   if(!cartState.items.length) return;
+  if(!pdfFonts.regular || !pdfFonts.bold){
+    $('waWebLink').style.display = 'none';
+    $('waSentMsg').textContent = 'جارٍ تحميل خط الـ PDF… اضغط زر المشاركة مرة ثانية بعد ثانية.';
+    $('waSentBar').classList.add('show');
+    preloadPdfFonts().then(function(){
+      $('waSentMsg').textContent = 'الخط جاهز الآن — اضغط مشاركة فاتورة PDF على واتساب.';
+    }).catch(showFontMissingMsg);
+    return;
+  }
+
   var m = computeCartMetrics();
   var inv = getOrCreateInvoiceMeta();
-
-  // Synchronously generate PDF File inside click gesture so Web Share API stays activated
   var pdfFile;
   try {
     pdfFile = renderInvoicePdfFile(m, inv);
@@ -1843,14 +2122,12 @@ function sharePdfToWhatsApp(){
       $('waSentBar').classList.add('show');
     }).catch(function(err){
       if(err && err.name === 'AbortError') return;
-      // Fallback to download if share rejected
       downloadBlobFile(pdfFile);
       $('waWebLink').style.display = 'inline-flex';
       $('waSentMsg').textContent = 'تم تحميل ' + pdfFile.name + ' — أرفقه في واتساب';
       $('waSentBar').classList.add('show');
     });
   } else {
-    // Desktop / unsupported browser fallback: download PDF + quick button to open WhatsApp Web
     downloadBlobFile(pdfFile);
     $('waWebLink').style.display = 'inline-flex';
     $('waSentMsg').textContent = 'تم تحميل ' + pdfFile.name + ' — اسحبه إلى واتساب لإرساله';
@@ -1858,15 +2135,57 @@ function sharePdfToWhatsApp(){
   }
 }
 
-function downloadPdfDirectly(){
-  if(!cartState.items.length) return;
-  var m = computeCartMetrics();
+function updatePdfNamePreview(){
   var inv = getOrCreateInvoiceMeta();
-  var pdfFile = renderInvoicePdfFile(m, inv);
-  downloadBlobFile(pdfFile);
-  $('waWebLink').style.display = 'none';
-  $('waSentMsg').textContent = 'تم تحميل الفاتورة: ' + pdfFile.name;
-  $('waSentBar').classList.add('show');
+  var defBase = 'invoice-' + inv.date + '-' + inv.num;
+  $('pdfNamePreview').textContent = sanitizePdfFileName($('pdfNameInput').value, defBase);
+}
+
+function openPdfNameModal(){
+  if(!cartState.items.length) return;
+  preloadPdfFonts().catch(function(){});
+  var inv = getOrCreateInvoiceMeta();
+  var defBase = 'invoice-' + inv.date + '-' + inv.num;
+  var inp = $('pdfNameInput');
+  inp.value = defBase;
+  updatePdfNamePreview();
+  $('pdfNameModal').classList.add('open');
+  setTimeout(function(){
+    inp.focus();
+    inp.select();
+  }, 40);
+}
+
+function closePdfNameModal(){
+  $('pdfNameModal').classList.remove('open');
+}
+
+async function confirmPdfDownload(){
+  if(!cartState.items.length) return;
+  var btn = $('confirmPdfDlBtn');
+  var prevTxt = btn.textContent;
+  try {
+    if(!pdfFonts.regular || !pdfFonts.bold){
+      btn.disabled = true;
+      btn.textContent = 'جارٍ تحميل الخط…';
+      await preloadPdfFonts();
+    }
+    var m = computeCartMetrics();
+    var inv = getOrCreateInvoiceMeta();
+    var customName = $('pdfNameInput').value;
+    var pdfFile = renderInvoicePdfFile(m, inv, customName);
+    downloadBlobFile(pdfFile);
+    closePdfNameModal();
+    $('waWebLink').style.display = 'none';
+    $('waSentMsg').textContent = 'تم تحميل الفاتورة: ' + pdfFile.name;
+    $('waSentBar').classList.add('show');
+  } catch(err){
+    closePdfNameModal();
+    showFontMissingMsg();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevTxt;
+  }
 }
 
 /* ===================== DATA & SEARCH ===================== */
@@ -2276,7 +2595,20 @@ async function init(){
     setData([], '', '');
   }
   render();
+  preloadPdfFonts().catch(function(){});
 }
+
+$('pdfNameInput').addEventListener('input', updatePdfNamePreview);
+$('pdfNameInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); confirmPdfDownload(); }
+  else if(e.key === 'Escape'){ closePdfNameModal(); }
+});
+$('confirmPdfDlBtn').onclick = confirmPdfDownload;
+$('cancelPdfDlBtn').onclick = closePdfNameModal;
+$('pdfNameModal').addEventListener('click', function(e){
+  if(e.target === $('pdfNameModal')) closePdfNameModal();
+});
+
 init();
 </script>
 </body>

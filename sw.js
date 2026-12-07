@@ -1,4 +1,4 @@
-const CACHE = 'product-search-dbz-v4.1';
+const CACHE = 'product-search-dbz-v4.2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
