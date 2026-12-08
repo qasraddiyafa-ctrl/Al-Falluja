@@ -165,6 +165,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px 10px;border-bottom:1px solid var(--bd);flex:none}
 .sheet-title{display:flex;align-items:center;gap:7px;margin:0;font-size:16px;font-weight:800}
 .sheet-title .cnt-pill{background:var(--pri3);color:var(--pri2);font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700}
+.sheet-title .inv-pill{background:var(--bg);color:var(--mut);border:1px solid var(--bd);font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700;direction:ltr}
 .sheet-head-actions{display:flex;align-items:center;gap:6px}
 .btn-clear-cart{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--errbd);background:var(--errbg);color:var(--err);border-radius:999px;padding:5px 10px;cursor:pointer}
 .btn-close-sheet{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;display:grid;place-items:center;cursor:pointer}
@@ -296,6 +297,7 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
  <div class="drawer" id="drawer">
   <a href="#list" class="dl">قائمة المنتجات</a>
   <a href="#about" class="dl">عن الصفحة</a>
+  <button id="resetInvDrawer"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvDrawerTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
   <button class="cta-m" id="upd2"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>تحديث المخزون من نسخة دفتري (.dbz)</button>
  </div>
 </nav>
@@ -343,13 +345,14 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">
   <button id="upd3"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>تحديث من نسخة (.dbz)</button>
+  <button id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
   <button id="reset">مسح البيانات من هذا الجهاز</button>
  </div>
  <small id="meta"></small>
  <div class="credit">
   <div class="credit-left">
    <b><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</b>
-   <span class="ver-badge">Version 4.3</span>
+   <span class="ver-badge">Version 4.4</span>
   </div>
   <span class="copy-txt">© 2026 · Product Search (DBZ)</span>
  </div>
@@ -360,7 +363,7 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
 <section class="sheet" id="cartSheet" aria-label="سلة الفاتورة" aria-hidden="true">
  <div class="sheet-handle"></div>
  <div class="sheet-head">
-  <h3 class="sheet-title">سلة الفاتورة <span class="cnt-pill" id="sheetCount">0</span></h3>
+  <h3 class="sheet-title">سلة الفاتورة <span class="cnt-pill" id="sheetCount">0</span> <span class="inv-pill" id="sheetInvNum">#1</span></h3>
   <div class="sheet-head-actions">
    <button class="btn-clear-cart" id="clearCartBtn">إفراغ</button>
    <button class="btn-close-sheet" id="closeCartBtn" aria-label="إغلاق">✕</button>
@@ -401,11 +404,11 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 4.3";
+var APP_VERSION = "Version 4.4";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var CART_KEY = "pp_cart_v2";
-var INV_SEQ_KEY = "pp_inv_seq_v1";
+var INV_SEQ_KEY = "pp_inv_seq_v2";
 var IDB_NAME = "ProductSearchDB";
 var IDB_STORE = "kv";
 var PAGE_LIMIT = 400;
@@ -1604,6 +1607,17 @@ function renderInvoicePdfFile(m, inv, customFileName){
   var TW = pdf.W - M * 2; // 541.28 pt
   var FOOTER_LIMIT = pdf.H - 42;
 
+  /* Clean 2-color palette (Deep Slate #1e293b + Neutral White/Grey) + Green profit + Red loss/discount + Barcode blue #125a9e */
+  var C_DARK   = '#1e293b';
+  var C_TEXT   = '#1e293b';
+  var C_MUTED  = '#64748b';
+  var C_SOFT   = '#f8fafc';
+  var C_BORDER = '#e2e8f0';
+  var C_WHITE  = '#ffffff';
+  var C_CODE   = '#125a9e';
+  var C_PROFIT = '#15803d';
+  var C_LOSS   = '#b91c1c';
+
   var colDefs = [
     { lbl: '#',          w: 24.0,  align: 'center', dir: 'ltr' },
     { lbl: 'الباركود',    w: 50.0,  align: 'center', dir: 'ltr' },
@@ -1628,40 +1642,37 @@ function renderInvoicePdfFile(m, inv, customFileName){
   function drawHeader(isFirst){
     pdf.newPage();
     if(isFirst){
-      pdf.fillRect(0, 0, pdf.W, 84, '#0b2540');
-      pdf.fillRect(0, 84, pdf.W, 3, '#c5a255');
+      pdf.fillRect(0, 0, pdf.W, 82, C_DARK);
 
-      pdf.text('فاتورة بيع', pdf.W - M, 31, 20, '#ffffff', true, 'right', 'rtl');
-      pdf.text('نسخة أرشفة تفصيلية - للإدخال في برنامج دفتري', pdf.W - M, 60, 9.5, '#cbd8e1', false, 'right', 'rtl');
+      pdf.text('فاتورة بيع', pdf.W - M, 30, 20, C_WHITE, true, 'right', 'rtl');
+      pdf.text('نسخة أرشفة تفصيلية - للإدخال في برنامج دفتري', pdf.W - M, 58, 9.4, '#cbd5e1', false, 'right', 'rtl');
 
-      pdf.fillRect(M, 15, 170, 54, '#133355');
-      pdf.strokeRect(M, 15, 170, 54, '#c5a255', 0.9);
-      pdf.text('فاتورة رقم #' + inv.num, M + 160, 31, 11.5, '#f4dfa4', true, 'right', 'rtl');
-      pdf.text('التاريخ: ' + inv.date + ' | ' + inv.time, M + 160, 53, 8.6, '#ffffff', false, 'right', 'rtl');
+      pdf.strokeRect(M, 15, 168, 52, '#475569', 0.9);
+      pdf.text('فاتورة رقم ' + inv.num, M + 158, 30, 11.5, C_WHITE, true, 'right', 'rtl');
+      pdf.text('التاريخ: ' + inv.date + ' | ' + inv.time, M + 158, 52, 8.6, '#cbd5e1', false, 'right', 'rtl');
 
-      y = 98;
-      pdf.fillRect(M, y, TW, 24, '#f1f6fb');
-      pdf.strokeRect(M, y, TW, 24, '#dce6f0', 0.7);
-      pdf.text('عدد الأصناف: ' + m.lines.length + '   |   إجمالي القطع: ' + m.totalUnits, pdf.W - M - 9, y + 12, 9, '#13202e', true, 'right', 'rtl');
-      pdf.text('Product Search · ' + APP_VERSION, M + 9, y + 12, 8.2, '#5f7186', true, 'left', 'ltr');
+      y = 96;
+      pdf.fillRect(M, y, TW, 24, C_SOFT);
+      pdf.strokeRect(M, y, TW, 24, C_BORDER, 0.7);
+      pdf.text('عدد الأصناف: ' + m.lines.length + '   |   إجمالي القطع: ' + m.totalUnits, pdf.W - M - 9, y + 12, 9, C_TEXT, true, 'right', 'rtl');
+      pdf.text('Product Search · ' + APP_VERSION, M + 9, y + 12, 8.2, C_MUTED, true, 'left', 'ltr');
       y += 33;
     } else {
-      pdf.fillRect(0, 0, pdf.W, 44, '#0b2540');
-      pdf.fillRect(0, 44, pdf.W, 2, '#c5a255');
-      pdf.text('فاتورة بيع #' + inv.num + ' (تابع)', pdf.W - M, 22, 13, '#ffffff', true, 'right', 'rtl');
-      pdf.text(inv.date + '  |  ' + inv.time, M, 22, 8.8, '#cbd8e1', false, 'left', 'ltr');
-      y = 58;
+      pdf.fillRect(0, 0, pdf.W, 42, C_DARK);
+      pdf.text('فاتورة بيع رقم ' + inv.num + ' (تابع)', pdf.W - M, 21, 13, C_WHITE, true, 'right', 'rtl');
+      pdf.text(inv.date + '  |  ' + inv.time, M, 21, 8.8, '#cbd5e1', false, 'left', 'ltr');
+      y = 56;
     }
   }
 
   function drawTableHeader(){
     var hdrH = 24;
-    pdf.fillRect(M, y, TW, hdrH, '#123659');
+    pdf.fillRect(M, y, TW, hdrH, C_DARK);
     for(var i = 0; i < colDefs.length; i++){
       var col = colDefs[i];
       var tx = col.align === 'right' ? (col.xR - 6) : col.xM;
-      pdf.text(col.lbl, tx, y + hdrH / 2, 8.8, '#ffffff', true, col.align, 'rtl');
-      if(i > 0) pdf.line(col.xR, y, col.xR, y + hdrH, '#3b5d80', 0.5);
+      pdf.text(col.lbl, tx, y + hdrH / 2, 8.8, C_WHITE, true, col.align, 'rtl');
+      if(i > 0) pdf.line(col.xR, y, col.xR, y + hdrH, '#334155', 0.5);
     }
     y += hdrH;
   }
@@ -1680,39 +1691,46 @@ function renderInvoicePdfFile(m, inv, customFileName){
       drawTableHeader();
     }
 
-    pdf.fillRect(M, y, TW, rowH, (idx % 2 === 0) ? '#ffffff' : '#f7fafd');
-    pdf.strokeRect(M, y, TW, rowH, '#dce6f0', 0.5);
+    pdf.fillRect(M, y, TW, rowH, (idx % 2 === 0) ? C_WHITE : C_SOFT);
+    pdf.strokeRect(M, y, TW, rowH, C_BORDER, 0.5);
     for(var vi = 1; vi < colDefs.length; vi++){
-      pdf.line(colDefs[vi].xR, y, colDefs[vi].xR, y + rowH, '#dce6f0', 0.5);
+      pdf.line(colDefs[vi].xR, y, colDefs[vi].xR, y + rowH, C_BORDER, 0.5);
     }
 
     var midY = y + rowH / 2;
-    pdf.text(String(idx + 1), colDefs[0].xM, midY, 8.4, '#5f7186', true, 'center', 'ltr');
-    pdf.text(String(p.c), colDefs[1].xM, midY, 8.6, '#125a9e', true, 'center', 'ltr');
+    pdf.text(String(idx + 1), colDefs[0].xM, midY, 8.4, C_MUTED, true, 'center', 'ltr');
+    pdf.text(String(p.c), colDefs[1].xM, midY, 8.6, C_CODE, true, 'center', 'ltr');
 
     var startNY = y + (rowH - (nameLines.length - 1) * 12.5) / 2;
     for(var nl = 0; nl < nameLines.length; nl++){
-      pdf.text(nameLines[nl], colDefs[2].xR - 5.5, startNY + nl * 12.5, 8.8, '#13202e', true, 'right', 'rtl');
+      pdf.text(nameLines[nl], colDefs[2].xR - 5.5, startNY + nl * 12.5, 8.8, C_TEXT, true, 'right', 'rtl');
     }
 
-    pdf.text(String(ln.item.qty), colDefs[3].xM, midY, 8.8, '#13202e', true, 'center', 'ltr');
-    pdf.text(fmt(p.s), colDefs[4].xM, midY, 8.5, '#13202e', false, 'center', 'ltr');
-    pdf.text(ln.disc > 0 ? ('-' + fmt(ln.disc)) : '0', colDefs[5].xM, midY, 8.5, ln.disc > 0 ? '#b42318' : '#94a3b8', ln.disc > 0, 'center', 'ltr');
-    pdf.text(fmt(ln.lineNet), colDefs[6].xM, midY, 8.8, '#0b2540', true, 'center', 'ltr');
-    pdf.text(fmt(ln.lineCost), colDefs[7].xM, midY, 8.5, '#9a5b00', true, 'center', 'ltr');
-    var pClr = ln.lineProfit < 0 ? '#b42318' : (ln.lineProfit === 0 ? '#9a5b00' : '#0f6d3f');
+    pdf.text(String(ln.item.qty), colDefs[3].xM, midY, 8.8, C_TEXT, true, 'center', 'ltr');
+    pdf.text(fmt(p.s), colDefs[4].xM, midY, 8.5, C_TEXT, false, 'center', 'ltr');
+    pdf.text(ln.disc > 0 ? ('-' + fmt(ln.disc)) : '0', colDefs[5].xM, midY, 8.5, ln.disc > 0 ? C_LOSS : '#94a3b8', ln.disc > 0, 'center', 'ltr');
+    pdf.text(fmt(ln.lineNet), colDefs[6].xM, midY, 8.8, C_TEXT, true, 'center', 'ltr');
+    pdf.text(fmt(ln.lineCost), colDefs[7].xM, midY, 8.5, C_MUTED, true, 'center', 'ltr');
+    var pClr = ln.lineProfit < 0 ? C_LOSS : (ln.lineProfit === 0 ? C_MUTED : C_PROFIT);
     pdf.text(fmtSigned(ln.lineProfit), colDefs[8].xM, midY, 8.8, pClr, true, 'center', 'ltr');
 
     y += rowH;
   }
 
-  // Summary block
-  var rowsSummary = [{ lbl: 'المجموع قبل الخصم', val: fmt(m.grossTotal), clr: '#13202e' }];
-  if(m.itemDiscountTotal > 0) rowsSummary.push({ lbl: 'خصم الأصناف', val: '-' + fmt(m.itemDiscountTotal), clr: '#b42318' });
-  if(m.globalDisc > 0) rowsSummary.push({ lbl: 'خصم عام على الفاتورة', val: '-' + fmt(m.globalDisc), clr: '#b42318' });
-  if(m.totalDiscount > 0) rowsSummary.push({ lbl: 'إجمالي الخصم', val: '-' + fmt(m.totalDiscount), clr: '#b42318' });
+  // Summary rows (avoid repeating identical discount line when only one discount type exists)
+  var rowsSummary = [{ lbl: 'المجموع قبل الخصم', val: fmt(m.grossTotal), clr: C_TEXT }];
+  if(m.itemDiscountTotal > 0 && m.globalDisc > 0){
+    rowsSummary.push({ lbl: 'خصم الأصناف', val: '-' + fmt(m.itemDiscountTotal), clr: C_LOSS });
+    rowsSummary.push({ lbl: 'خصم عام على الفاتورة', val: '-' + fmt(m.globalDisc), clr: C_LOSS });
+    rowsSummary.push({ lbl: 'إجمالي الخصم', val: '-' + fmt(m.totalDiscount), clr: C_LOSS });
+  } else if(m.itemDiscountTotal > 0){
+    rowsSummary.push({ lbl: 'خصم الأصناف', val: '-' + fmt(m.itemDiscountTotal), clr: C_LOSS });
+  } else if(m.globalDisc > 0){
+    rowsSummary.push({ lbl: 'خصم عام على الفاتورة', val: '-' + fmt(m.globalDisc), clr: C_LOSS });
+  }
 
-  var rightInnerH = rowsSummary.length * 21 + 44;
+  var topContentH = Math.max(42, rowsSummary.length * 21 + 10);
+  var rightInnerH = topContentH + 36;
   var noteText = (cartState.note || '').trim();
   var noteLines = noteText ? pdf.wrap('ملاحظة: ' + noteText, TW - 18, 9, true, 'rtl', 3) : [];
   var noteBoxH = noteLines.length ? (12 + noteLines.length * 13) : 0;
@@ -1730,41 +1748,42 @@ function renderInvoicePdfFile(m, inv, customFileName){
   var leftBoxX = M;
   var boxTop = y;
 
-  pdf.fillRect(rightBoxX, boxTop, rightBoxW, rightInnerH, '#f8fafc');
-  pdf.strokeRect(rightBoxX, boxTop, rightBoxW, rightInnerH, '#dce6f0', 0.7);
+  // Right box: Sale & Discounts + Net Payable
+  pdf.fillRect(rightBoxX, boxTop, rightBoxW, rightInnerH, C_SOFT);
+  pdf.strokeRect(rightBoxX, boxTop, rightBoxW, rightInnerH, C_BORDER, 0.7);
 
-  var rY = boxTop + 13;
+  var rY = boxTop + (rowsSummary.length === 1 ? 21 : 14);
   for(var sr = 0; sr < rowsSummary.length; sr++){
     var itemS = rowsSummary[sr];
-    pdf.text(itemS.lbl, rightBoxX + rightBoxW - 9, rY, 9.2, '#475569', true, 'right', 'rtl');
-    pdf.text(itemS.val, rightBoxX + 9, rY, 9.6, itemS.clr, true, 'left', 'ltr');
+    pdf.text(itemS.lbl, rightBoxX + rightBoxW - 10, rY, 9.2, C_MUTED, true, 'right', 'rtl');
+    pdf.text(itemS.val, rightBoxX + 10, rY, 9.6, itemS.clr, true, 'left', 'ltr');
     rY += 21;
   }
 
-  var netBarY = boxTop + rowsSummary.length * 21 + 8;
-  pdf.fillRect(rightBoxX, netBarY, rightBoxW, 36, '#0b2540');
-  pdf.text('الصافي النهائي (المدفوع)', rightBoxX + rightBoxW - 9, netBarY + 18, 10.5, '#ffffff', true, 'right', 'rtl');
-  pdf.text(fmt(m.netTotal), rightBoxX + 9, netBarY + 18, 13.5, '#f4dfa4', true, 'left', 'ltr');
+  var netBarY = boxTop + topContentH;
+  pdf.fillRect(rightBoxX, netBarY, rightBoxW, 36, C_DARK);
+  pdf.text('الصافي النهائي (المدفوع)', rightBoxX + rightBoxW - 10, netBarY + 18, 10.5, C_WHITE, true, 'right', 'rtl');
+  pdf.text(fmt(m.netTotal), rightBoxX + 10, netBarY + 18, 13.5, C_WHITE, true, 'left', 'ltr');
 
-  // Left box: Cost & Net Profit
-  pdf.fillRect(leftBoxX, boxTop, leftBoxW, rightInnerH, '#fffbf0');
-  pdf.strokeRect(leftBoxX, boxTop, leftBoxW, rightInnerH, '#ead8a7', 0.7);
-  pdf.text('إجمالي التكلفة (الشراء)', leftBoxX + leftBoxW - 9, boxTop + 18, 9.2, '#7a4b00', true, 'right', 'rtl');
-  pdf.text(fmt(m.totalCost), leftBoxX + 9, boxTop + 18, 11.5, '#9a5b00', true, 'left', 'ltr');
+  // Left box: Cost (neutral slate) & Net Profit (Green profit / Red loss / Neutral zero)
+  pdf.fillRect(leftBoxX, boxTop, leftBoxW, rightInnerH, C_SOFT);
+  pdf.strokeRect(leftBoxX, boxTop, leftBoxW, rightInnerH, C_BORDER, 0.7);
+  pdf.text('إجمالي التكلفة (الشراء)', leftBoxX + leftBoxW - 10, boxTop + topContentH / 2, 9.2, C_MUTED, true, 'right', 'rtl');
+  pdf.text(fmt(m.totalCost), leftBoxX + 10, boxTop + topContentH / 2, 11.2, C_TEXT, true, 'left', 'ltr');
 
-  var profBg = m.profit < 0 ? '#b42318' : (m.profit === 0 ? '#9a5b00' : '#0f6d3f');
+  var profBg = m.profit < 0 ? C_LOSS : (m.profit === 0 ? C_MUTED : C_PROFIT);
   pdf.fillRect(leftBoxX, netBarY, leftBoxW, 36, profBg);
-  pdf.text(m.profit < 0 ? 'خسارة الفاتورة' : 'ربحك الصافي', leftBoxX + leftBoxW - 9, netBarY + 18, 10.5, '#ffffff', true, 'right', 'rtl');
-  pdf.text(fmtSigned(m.profit), leftBoxX + 9, netBarY + 18, 13.5, '#ffffff', true, 'left', 'ltr');
+  pdf.text(m.profit < 0 ? 'خسارة الفاتورة' : 'ربحك الصافي', leftBoxX + leftBoxW - 10, netBarY + 18, 10.5, C_WHITE, true, 'right', 'rtl');
+  pdf.text(fmtSigned(m.profit), leftBoxX + 10, netBarY + 18, 13.5, C_WHITE, true, 'left', 'ltr');
 
   y = boxTop + rightInnerH + 10;
 
   if(noteLines.length){
-    pdf.fillRect(M, y, TW, noteBoxH, '#f1f6fb');
-    pdf.strokeRect(M, y, TW, noteBoxH, '#dce6f0', 0.7);
+    pdf.fillRect(M, y, TW, noteBoxH, C_SOFT);
+    pdf.strokeRect(M, y, TW, noteBoxH, C_BORDER, 0.7);
     var nStartY = y + 12;
     for(var nli = 0; nli < noteLines.length; nli++){
-      pdf.text(noteLines[nli], pdf.W - M - 9, nStartY + nli * 13, 9, '#13202e', true, 'right', 'rtl');
+      pdf.text(noteLines[nli], pdf.W - M - 9, nStartY + nli * 13, 9, C_TEXT, true, 'right', 'rtl');
     }
   }
 
@@ -1772,9 +1791,9 @@ function renderInvoicePdfFile(m, inv, customFileName){
   var totalPages = pdf.pageCount();
   for(var pi = 0; pi < totalPages; pi++){
     pdf.setPage(pi);
-    pdf.line(M, pdf.H - 30, pdf.W - M, pdf.H - 30, '#dce6f0', 0.7);
-    pdf.text('للأرشفة والإدخال في برنامج دفتري · صفحة ' + (pi + 1) + ' من ' + totalPages, pdf.W - M, pdf.H - 16, 8, '#5f7186', false, 'right', 'rtl');
-    pdf.text('Developed by Khaled · ' + APP_VERSION, M, pdf.H - 16, 7.8, '#5f7186', true, 'left', 'ltr');
+    pdf.line(M, pdf.H - 30, pdf.W - M, pdf.H - 30, C_BORDER, 0.7);
+    pdf.text('للأرشفة والإدخال في برنامج دفتري · صفحة ' + (pi + 1) + ' من ' + totalPages, pdf.W - M, pdf.H - 16, 8, C_MUTED, false, 'right', 'rtl');
+    pdf.text('Developed by Khaled · ' + APP_VERSION, M, pdf.H - 16, 7.8, C_MUTED, true, 'left', 'ltr');
   }
 
   var pdfBytes = pdf.buildBytes();
@@ -1912,6 +1931,7 @@ function addToCart(code){
 function openCart(){
   $('waSentBar').classList.remove('show');
   $('waWebLink').style.display = 'none';
+  updateInvoiceCounterUI();
   renderCart();
   $('cartBackdrop').classList.add('open');
   $('cartSheet').classList.add('open');
@@ -2080,7 +2100,7 @@ function peekInvoiceMeta(){
     if(st && st.date === today && Number(st.seq) >= 1) seq = Number(st.seq) + 1;
   } catch(_){}
   return {
-    num: String(seq).padStart(3, '0'),
+    num: String(seq),
     seq: seq,
     date: today,
     time: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
@@ -2093,7 +2113,43 @@ function getOrCreateInvoiceMeta(){
     localStorage.setItem(INV_SEQ_KEY, JSON.stringify({ date: meta.date, seq: meta.seq }));
   } catch(_){}
   activeInvForCart = meta;
+  updateInvoiceCounterUI();
   return activeInvForCart;
+}
+function updateInvoiceCounterUI(){
+  var nextSeq = 1;
+  var now = new Date();
+  var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  try {
+    var st = JSON.parse(localStorage.getItem(INV_SEQ_KEY) || 'null');
+    if(st && st.date === today && Number(st.seq) >= 1) nextSeq = Number(st.seq) + 1;
+  } catch(_){}
+  var label = 'تصفير عداد الفواتير (التالي: ' + nextSeq + ')';
+  var fTxt = $('resetInvTxt');
+  var dTxt = $('resetInvDrawerTxt');
+  if(fTxt) fTxt.textContent = label;
+  if(dTxt) dTxt.textContent = label;
+  var invPill = $('sheetInvNum');
+  if(invPill){
+    var shown = activeInvForCart ? activeInvForCart.num : String(nextSeq);
+    invPill.textContent = '#' + shown;
+  }
+}
+function resetInvoiceCounter(){
+  if(!confirm('هل تريد تصفير عداد الفواتير؟ ستبدأ الفاتورة القادمة من رقم 1.')) return;
+  try {
+    localStorage.removeItem(INV_SEQ_KEY);
+    localStorage.removeItem('pp_inv_seq_v1');
+  } catch(_){}
+  activeInvForCart = null;
+  $('drawer').classList.remove('open');
+  updateInvoiceCounterUI();
+  setStatus('ok', 'تم تصفير عداد الفواتير بنجاح — الفاتورة القادمة ستبدأ من رقم 1.');
+  var fTxt = $('resetInvTxt');
+  if(fTxt){
+    fTxt.textContent = 'تم التصفير ← التالي: 1 ✓';
+    setTimeout(updateInvoiceCounterUI, 2400);
+  }
 }
 
 function showFontMissingMsg(){
@@ -2495,6 +2551,7 @@ function clearCartNow(){
   activeInvForCart = null;
   cartState = { items: [], globalDiscount: 0, note: '' };
   saveCart();
+  updateInvoiceCounterUI();
   renderCart();
   render();
 }
@@ -2636,9 +2693,12 @@ async function init(){
   } else {
     setData([], '', '');
   }
+  updateInvoiceCounterUI();
   render();
   preloadPdfFonts().catch(function(){});
 }
+$('resetInvBtn').onclick = resetInvoiceCounter;
+$('resetInvDrawer').onclick = resetInvoiceCounter;
 
 $('pdfNameInput').addEventListener('input', updatePdfNamePreview);
 $('pdfNameInput').addEventListener('keydown', function(e){

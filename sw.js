@@ -1,4 +1,4 @@
-const CACHE = 'product-search-dbz-v4.3';
+const CACHE = 'product-search-dbz-v4.4';
 const PRECACHE = ['./font-regular.ttf', './font-bold.ttf', './manifest.json'];
 
 self.addEventListener('install', (event) => {
