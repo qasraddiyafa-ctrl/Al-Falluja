@@ -187,14 +187,30 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 @media(min-width:640px){.v.buy b{font-size:18.5px}}
 mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 
-/* Dedicated Cart Zone with External Divider Header Separating Search from Cart */
-.cart-zone{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:14px;border-top:1px solid var(--bd)}
+/* Dedicated Cart Zone: Clearly Separated Below Search & Anchored Above the Cart Box */
+.cart-zone{
+  display:flex;flex-direction:column;gap:9px;
+  margin-top:26px;padding-top:18px;
+  border-top:2px dashed var(--bd);
+}
 @media(min-width:1024px){
   .cart-zone{margin-top:0;padding-top:0;border-top:0}
 }
-.cart-divider-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
-.cart-title{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:800;flex-wrap:wrap;min-width:0;color:var(--tx)}
-.cart-title-icon{width:28px;height:28px;border-radius:8px;background:var(--pri3);color:var(--pri);border:1px solid var(--bd);display:grid;place-items:center;flex:none}
+.cart-divider-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:32px;padding:2px 2px;
+}
+.cart-title{
+  display:flex;align-items:center;gap:7px;margin:0;
+  font-size:15px;font-weight:800;white-space:nowrap;flex-wrap:nowrap;
+  min-width:0;color:var(--tx);
+}
+.cart-title-icon{
+  width:29px;height:29px;border-radius:9px;
+  background:var(--pri);color:#fff;
+  display:grid;place-items:center;flex:none;
+  box-shadow:0 2px 6px rgba(26,116,196,.25);
+}
 .cart-title-icon svg{width:16px;height:16px}
 .cart-panel{background:var(--card);border:1.5px solid var(--bd);border-radius:15px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
 .cnt-pill{background:var(--pri3);color:var(--pri2);font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700}
@@ -477,16 +493,16 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
   </div>
 
   <!-- Permanently Open Cart (Separated by External Cart Divider Header) -->
-  <div class="cart-zone">
+  <div class="cart-zone" id="cartZone">
    <div class="cart-divider-head">
     <h2 class="cart-title">
      <span class="cart-title-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6.5"/></svg></span>
      <span>سلة الفاتورة</span>
      <span class="cnt-pill" id="sheetCount">0 صنف</span>
      <span class="inv-pill" id="sheetInvNum">#1</span>
-     <span class="quick-add-flash" id="quickAddFlash"></span>
     </h2>
     <div class="cart-head-btns">
+     <span class="quick-add-flash" id="quickAddFlash"></span>
      <button class="btn-hold-cart" id="holdCartBtn" style="display:none" title="تعليق الفاتورة لخدمة زبون آخر">تعليق</button>
      <button class="btn-clear-cart" id="clearCartBtn" style="display:none">مسح</button>
     </div>
@@ -2391,7 +2407,7 @@ function addToCart(code, addQty){
   updateInvoiceCounterUI();
   renderCart();
   syncAddButtons(code);
-  flashQuickAdd('+' + inc + ' ' + p.n.slice(0, 18));
+  flashQuickAdd('+' + inc);
   if(navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
 }
 
