@@ -115,9 +115,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .page-view.active{display:block}
 
 /* Main POS Layout */
-.pos-grid{padding-top:9px;display:flex;flex-direction:column;gap:9px}
+.pos-grid{padding-top:10px;display:flex;flex-direction:column;gap:10px}
 @media(min-width:1024px){
-  .pos-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start;padding-top:14px}
+  .pos-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start;padding-top:14px}
   .pos-search-col{position:sticky;top:68px;display:flex;flex-direction:column;gap:10px}
 }
 .pos-search-col{display:flex;flex-direction:column;gap:8px}
@@ -126,11 +126,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .sw{position:relative;background:var(--card);border-radius:12px;box-shadow:var(--sh);display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--bd)}
 .sw:focus-within{border-color:var(--pri)}
 .sw svg{width:18px;height:18px;color:var(--pri)}
-#q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:15px;padding:8px 8px}
-@media(min-width:640px){#q{font-size:16px;padding:10px 10px}}
+#q,#catQ{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:15px;padding:8px 8px}
+@media(min-width:640px){#q,#catQ{font-size:16px;padding:10px 10px}}
 .enter-badge{flex:none;font-size:10.5px;font-weight:700;color:var(--mut);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;margin-left:5px;white-space:nowrap}
 @media(max-width:380px){.enter-badge{display:none}}
-#clr{border:0;background:var(--bd);color:var(--tx);width:26px;height:26px;border-radius:50%;font-size:13px;display:none;cursor:pointer;flex:none}
+#clr,#catClr{border:0;background:var(--bd);color:var(--tx);width:26px;height:26px;border-radius:50%;font-size:13px;display:none;cursor:pointer;flex:none}
 
 /* Dismissible Status Banner */
 #statusWrap{display:none;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:11px;font-size:12.5px;font-weight:600;border:1px solid transparent;line-height:1.5}
@@ -187,11 +187,16 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 @media(min-width:640px){.v.buy b{font-size:18.5px}}
 mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 
-/* Permanently Open Inline Cart Panel */
+/* Dedicated Cart Zone with External Divider Header Separating Search from Cart */
+.cart-zone{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:14px;border-top:1px solid var(--bd)}
+@media(min-width:1024px){
+  .cart-zone{margin-top:0;padding-top:0;border-top:0}
+}
+.cart-divider-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
+.cart-title{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:800;flex-wrap:wrap;min-width:0;color:var(--tx)}
+.cart-title-icon{width:28px;height:28px;border-radius:8px;background:var(--pri3);color:var(--pri);border:1px solid var(--bd);display:grid;place-items:center;flex:none}
+.cart-title-icon svg{width:16px;height:16px}
 .cart-panel{background:var(--card);border:1.5px solid var(--bd);border-radius:15px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
-.cart-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 11px;border-bottom:1px solid var(--bd);background:var(--card)}
-.cart-title{display:flex;align-items:center;gap:6px;margin:0;font-size:14.5px;font-weight:800;flex-wrap:wrap;min-width:0}
-.cart-title svg{width:18px;height:18px;color:var(--pri)}
 .cnt-pill{background:var(--pri3);color:var(--pri2);font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700}
 .inv-pill{background:var(--bg);color:var(--mut);border:1px solid var(--bd);font-size:11px;padding:2px 7px;border-radius:999px;font-weight:700;direction:ltr}
 .quick-add-flash{font-size:11px;font-weight:800;background:var(--okbg);color:var(--ok);border:1px solid var(--okbd);padding:1px 8px;border-radius:999px;display:none}
@@ -253,8 +258,8 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .sum-row.net{font-size:14px;font-weight:800;color:var(--tx);padding-top:5px;border-top:1px dashed var(--bd);gap:8px}
 .agreed-net-wrap{display:inline-flex;align-items:center;gap:5px}
 .agreed-net-hint{font-size:10.5px;font-weight:600;color:var(--mut)}
-.agreed-net-input{width:116px;height:33px;padding:0 8px;border-radius:9px;border:2px solid var(--pri);background:var(--pri3);color:var(--pri2);font:inherit;font-size:16.5px;font-weight:800;direction:ltr;text-align:center;outline:none}
-.agreed-net-input:focus{background:var(--card);box-shadow:0 0 0 3px rgba(26,116,196,.18)}
+.agreed-net-input{width:112px;height:32px;padding:0 7px;border-radius:8px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:15.5px;font-weight:800;direction:ltr;text-align:center;outline:none;transition:border-color .15s ease}
+.agreed-net-input:focus{border-color:var(--pri)}
 
 .profit-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:8px;background:var(--okbg);border:1px solid var(--okbd);color:var(--ok);font-size:12.5px;font-weight:700}
 .profit-box.zero{background:var(--buybg);border-color:var(--buybd);color:var(--buy)}
@@ -280,12 +285,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .pay-btn.active{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(26,116,196,.28)}
 .pay-btn.active::before{content:'✓';font-size:11.5px;font-weight:800}
 
-/* Quick Note Chips + Optional Note Box */
-.qnotes-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px}
-.qnote-chip{font:inherit;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--mut);cursor:pointer;transition:background .12s ease,color .12s ease,border-color .12s ease}
-.qnote-chip:hover{border-color:var(--pri);color:var(--pri)}
-.qnote-chip.active{background:var(--pri3);border-color:var(--pri);color:var(--pri2)}
-
+/* Optional Note Box */
 .note-input{width:100%;height:32px;padding:0 9px;margin-bottom:8px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12px;outline:none}
 .note-input:focus{border-color:var(--pri);background:var(--card)}
 
@@ -303,8 +303,11 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .subpage-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .subpage-title{display:flex;align-items:center;gap:8px;min-width:0}
 .subpage-title h2{margin:0;font-size:16.5px;font-weight:800;white-space:nowrap}
-.back-home-btn{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--pri);background:var(--pri3);color:var(--pri2);border-radius:999px;padding:5px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
-.back-home-btn:hover{background:var(--pri);color:#fff}
+.back-home-btn{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--pri);background:var(--pri3);color:var(--pri2);border-radius:999px;padding:5px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;transition:background .18s ease,color .18s ease,transform .15s ease,box-shadow .18s ease}
+.back-home-btn:hover{background:var(--pri);color:#fff;box-shadow:0 3px 10px rgba(26,116,196,.25)}
+.back-home-btn:active{transform:scale(.96)}
+.back-home-btn .back-arrow{display:inline-block;font-weight:800;animation:arrowNudge 1.25s ease-in-out infinite;will-change:transform}
+@keyframes arrowNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
 
 /* Catalog Full-Page Grid */
 .catalog-tools{margin-bottom:10px}
@@ -371,6 +374,22 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .modal-btn-pri:hover{background:var(--pri2)}
 .modal-btn-cancel{background:var(--bg);color:var(--tx);border-color:var(--bd)}
 .modal-btn-cancel:hover{border-color:var(--pri);color:var(--pri)}
+
+.modal-btn-danger{background:var(--err);color:#fff}
+.modal-btn-danger:hover{opacity:.92}
+
+/* Tasteful UI Micro-Animations */
+.iconbtn,.side-item,.btn-hold-cart,.btn-clear-cart,.empty-btn,.more-btn,.about-btn,.held-resume-btn,.held-del-btn{transition:transform .14s ease,background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.iconbtn:active,.side-item:active,.btn-hold-cart:active,.btn-clear-cart:active,.empty-btn:active,.more-btn:active,.about-btn:active,.held-resume-btn:active,.held-del-btn:active{transform:scale(.95)}
+.card,.c-item,.held-card{animation:softFadeUp .18s ease both}
+@keyframes softFadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.quick-add-flash.show{display:inline-flex;animation:popBadge .24s cubic-bezier(.22,1,.36,1)}
+@keyframes popBadge{0%{opacity:0;transform:scale(.82)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+.page-view.active{animation:viewFade .18s ease}
+@keyframes viewFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .back-home-btn .back-arrow,.card,.c-item,.held-card,.quick-add-flash.show,.page-view.active{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -420,7 +439,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
  </div>
  <div class="side-foot">
   <span>Developed by Khaled</span>
-  <span class="ver-pill">Version 4.7</span>
+  <span class="ver-pill">Version 4.9</span>
  </div>
 </aside>
 
@@ -457,11 +476,11 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
    </section>
   </div>
 
-  <!-- Permanently Open Cart -->
-  <section class="cart-panel" id="cartPanel" aria-label="سلة الفاتورة">
-   <div class="cart-head">
+  <!-- Permanently Open Cart (Separated by External Cart Divider Header) -->
+  <div class="cart-zone">
+   <div class="cart-divider-head">
     <h2 class="cart-title">
-     <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6.5"/></svg>
+     <span class="cart-title-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6.5"/></svg></span>
      <span>سلة الفاتورة</span>
      <span class="cnt-pill" id="sheetCount">0 صنف</span>
      <span class="inv-pill" id="sheetInvNum">#1</span>
@@ -469,9 +488,11 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
     </h2>
     <div class="cart-head-btns">
      <button class="btn-hold-cart" id="holdCartBtn" style="display:none" title="تعليق الفاتورة لخدمة زبون آخر">تعليق</button>
-     <button class="btn-clear-cart" id="clearCartBtn" style="display:none">إفراغ</button>
+     <button class="btn-clear-cart" id="clearCartBtn" style="display:none">مسح</button>
     </div>
    </div>
+
+   <section class="cart-panel" id="cartPanel" aria-label="سلة الفاتورة">
    <div class="wa-sent-bar" id="waSentBar">
     <span id="waSentMsg">تم تجهيز فاتورة PDF</span>
     <div class="wa-sent-actions">
@@ -479,9 +500,10 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
      <button class="wa-action-btn" id="waNewSaleBtn">فاتورة جديدة</button>
     </div>
    </div>
-   <div class="cart-body" id="cartBody"></div>
-   <div class="cart-foot" id="cartFoot"></div>
-  </section>
+    <div class="cart-body" id="cartBody"></div>
+    <div class="cart-foot" id="cartFoot"></div>
+   </section>
+  </div>
 
  </div>
 </main>
@@ -494,7 +516,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
     <h2>قائمة المنتجات</h2>
     <span class="cnt-pill" id="catalogCnt">0 منتج</span>
    </div>
-   <button class="back-home-btn" id="catalogBackBtn">العودة للسلة ←</button>
+   <button class="back-home-btn" id="catalogBackBtn">العودة للسلة <span class="back-arrow" aria-hidden="true">←</span></button>
   </div>
  </div>
  <div class="wrap">
@@ -517,7 +539,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
     <h2>الفواتير المعلّقة</h2>
     <span class="cnt-pill" id="heldPageCnt">0</span>
    </div>
-   <button class="back-home-btn" id="heldBackBtn">العودة للسلة ←</button>
+   <button class="back-home-btn" id="heldBackBtn">العودة للسلة <span class="back-arrow" aria-hidden="true">←</span></button>
   </div>
  </div>
  <div class="wrap">
@@ -532,7 +554,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
    <div class="subpage-title">
     <h2>حول الصفحة</h2>
    </div>
-   <button class="back-home-btn" id="aboutBackBtn">العودة للسلة ←</button>
+   <button class="back-home-btn" id="aboutBackBtn">العودة للسلة <span class="back-arrow" aria-hidden="true">←</span></button>
   </div>
  </div>
  <div class="wrap">
@@ -552,7 +574,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
    <div class="about-meta-line" id="meta">لم يتم تحميل أي نسخة احتياطية على هذا الجهاز بعد.</div>
    <div class="about-credit">
     <span class="about-dev"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</span>
-    <span class="about-ver">Version 4.7</span>
+    <span class="about-ver">Version 4.9</span>
    </div>
    <div class="about-actions">
     <button class="about-btn" id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
@@ -561,6 +583,19 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
   </div>
  </div>
 </section>
+
+
+<!-- Clear Cart Confirmation Dialog -->
+<div class="modal-backdrop" id="clearCartModal" role="dialog" aria-modal="true" aria-labelledby="clearCartTitle">
+ <div class="modal-card">
+  <h4 id="clearCartTitle">تأكيد مسح السلة</h4>
+  <p>هل أنت متأكد بأنك تريد حذف جميع ما في سلة الفاتورة؟</p>
+  <div class="modal-actions">
+   <button class="modal-btn modal-btn-danger" id="confirmClearCartBtn">تأكيد</button>
+   <button class="modal-btn modal-btn-cancel" id="cancelClearCartBtn">إلغاء</button>
+  </div>
+ </div>
+</div>
 
 <!-- PDF Filename Dialog -->
 <div class="modal-backdrop" id="pdfNameModal" role="dialog" aria-modal="true" aria-labelledby="pdfNameTitle">
@@ -585,7 +620,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 4.7";
+var APP_VERSION = "Version 4.9";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var CART_KEY = "pp_cart_v2";
@@ -595,7 +630,6 @@ var IDB_NAME = "ProductSearchDB";
 var IDB_STORE = "kv";
 var CATALOG_BATCH = 120;
 var PAY_METHODS = ['كاش', 'بنكيلي', 'السداد', 'مصرفي'];
-var QUICK_NOTES = ['زبون محل', 'توصيل', 'دين / آجل', 'عربون'];
 
 var products = [];
 var productMap = Object.create(null);
@@ -2391,16 +2425,6 @@ function applyAgreedNetTotal(rawVal){
   updateCartTotalsUI();
 }
 
-function syncQuickNoteChips(){
-  var cur = (cartState.note || '').trim();
-  var chips = document.querySelectorAll('.qnote-chip[data-qnote]');
-  for(var i = 0; i < chips.length; i++){
-    var tag = chips[i].getAttribute('data-qnote');
-    var active = cur === tag || cur.indexOf(tag) > -1;
-    chips[i].classList.toggle('active', active);
-  }
-}
-
 function renderCart(){
   var body = $('cartBody');
   var foot = $('cartFoot');
@@ -2458,10 +2482,6 @@ function renderCart(){
     return '<button type="button" class="pay-btn' + (isAct ? ' active' : '') + '" data-pay="' + esc(pm) + '">' + esc(pm) + '</button>';
   }).join('');
 
-  var qnoteBtnsHtml = QUICK_NOTES.map(function(qn){
-    return '<button type="button" class="qnote-chip" data-qnote="' + esc(qn) + '">' + esc(qn) + '</button>';
-  }).join('');
-
   foot.innerHTML =
     '<div class="g-disc-row">'
     + '<label for="globalDiscInput">خصم عام على كل الفاتورة:</label>'
@@ -2486,7 +2506,6 @@ function renderCart(){
     +   '<div class="pay-lbl"><span>طريقة الدفع (لمسة واحدة):</span><b id="paySelectedTxt">' + (cartState.paymentMethod ? esc(cartState.paymentMethod) : 'غير محددة') + '</b></div>'
     +   '<div class="pay-grid" id="payGrid">' + payBtnsHtml + '</div>'
     + '</div>'
-    + '<div class="qnotes-row" id="qnotesRow">' + qnoteBtnsHtml + '</div>'
     + '<input class="note-input" id="invNoteInput" type="text" maxlength="120" placeholder="ملاحظة اختيارية (اسم الزبون أو رقم الهاتف)…" value="' + esc(cartState.note) + '">'
     + '<div class="pdf-actions">'
     +   '<button class="btn-wa" id="shareWaPdfBtn">'
@@ -2497,7 +2516,6 @@ function renderCart(){
     + '</div>';
 
   updateCartTotalsUI(m);
-  syncQuickNoteChips();
 
   $('globalDiscInput').addEventListener('input', function(e){
     var mNow = computeCartMetrics();
@@ -2514,7 +2532,6 @@ function renderCart(){
   });
 
   var agreedInp = $('agreedNetInput');
-  agreedInp.addEventListener('focus', function(){ agreedInp.select(); });
   agreedInp.addEventListener('input', function(e){
     applyAgreedNetTotal(e.target.value);
   });
@@ -2542,29 +2559,9 @@ function renderCart(){
     $('paySelectedTxt').textContent = cartState.paymentMethod || 'غير محددة';
   });
 
-  $('qnotesRow').addEventListener('click', function(e){
-    var chip = e.target.closest('.qnote-chip[data-qnote]');
-    if(!chip) return;
-    var tag = chip.getAttribute('data-qnote');
-    var cur = (cartState.note || '').trim();
-    if(!cur){
-      cartState.note = tag;
-    } else if(cur === tag){
-      cartState.note = '';
-    } else if(cur.indexOf(tag) > -1){
-      cartState.note = cur.replace(tag, '').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    } else {
-      cartState.note = cur + ' - ' + tag;
-    }
-    $('invNoteInput').value = cartState.note;
-    saveCart();
-    syncQuickNoteChips();
-  });
-
   $('invNoteInput').addEventListener('input', function(e){
     cartState.note = e.target.value;
     saveCart();
-    syncQuickNoteChips();
   });
   $('shareWaPdfBtn').onclick = sharePdfToWhatsApp;
   $('dlPdfBtn').onclick = openPdfNameModal;
@@ -3069,7 +3066,24 @@ function clearCartNow(){
   syncAllAddButtons();
 }
 $('holdCartBtn').onclick = holdCurrentInvoice;
-$('clearCartBtn').onclick = clearCartNow;
+function openClearCartModal(){
+  if(!cartState.items.length) return;
+  $('clearCartModal').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function closeClearCartModal(){
+  $('clearCartModal').classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+$('clearCartBtn').onclick = openClearCartModal;
+$('cancelClearCartBtn').onclick = closeClearCartModal;
+$('confirmClearCartBtn').onclick = function(){
+  closeClearCartModal();
+  clearCartNow();
+};
+$('clearCartModal').addEventListener('click', function(e){
+  if(e.target === $('clearCartModal')) closeClearCartModal();
+});
 $('waNewSaleBtn').onclick = clearCartNow;
 
 $('cartBody').addEventListener('click', function(e){
@@ -3241,7 +3255,8 @@ $('pdfNameModal').addEventListener('click', function(e){
 
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Escape') return;
-  if($('pdfNameModal').classList.contains('open')) closePdfNameModal();
+  if($('clearCartModal').classList.contains('open')) closeClearCartModal();
+  else if($('pdfNameModal').classList.contains('open')) closePdfNameModal();
   else if($('sidebar').classList.contains('open')) closeSidebar();
   else if(activeView !== 'home') switchView('home');
 });
