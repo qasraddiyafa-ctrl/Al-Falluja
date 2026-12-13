@@ -666,10 +666,18 @@ document.addEventListener('contextmenu', function(e){
   if(tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
 });
 
-/* ===================== SERVICE WORKER (NETWORK-FIRST FOR PWA INSTALL) ===================== */
+/* ===================== SERVICE WORKER (BYPASS HTTP CACHE + AUTO-UPDATE) ===================== */
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  var swReloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(swReloading) return;
+    swReloading = true;
+    window.location.reload();
+  });
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg){
+      if(reg && reg.update) reg.update().catch(function(){});
+    }).catch(function(){});
   });
 }
 

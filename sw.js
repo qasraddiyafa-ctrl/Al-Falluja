@@ -1,4 +1,4 @@
-const CACHE = 'qasr-aldiyafa-dbz-v4.9';
+const CACHE = 'qasr-aldiyafa-dbz-v4.9-r2';
 const PRECACHE = ['./font-regular.ttf', './font-bold.ttf', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Strict network-first; only fall back to index.html on page navigations
+// Strict network-first bypassing HTTP disk cache so GitHub Pages updates appear immediately
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (event) => {
   const isNav = event.request.mode === 'navigate';
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
