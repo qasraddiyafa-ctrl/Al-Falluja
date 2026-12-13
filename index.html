@@ -45,139 +45,124 @@
   --wa:#16a34a;--wa2:#15803d;
   --sh:none;--nav:#121b22
 }
-*{box-sizing:border-box}
+
+/* Feature 1: Everything across the site is selectable and copyable */
+*{box-sizing:border-box;-webkit-user-select:text;user-select:text}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:'Cairo','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;font-size:16px;line-height:1.5}
-body.sheet-open{overflow:hidden}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Cairo','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;font-size:15.5px;line-height:1.45;min-height:100dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body.overlay-open{overflow:hidden}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* navbar */
-nav{position:sticky;top:0;z-index:20;background:var(--nav);border-bottom:1px solid var(--bd);box-shadow:var(--sh)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--tx);text-decoration:none}
-.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--pri),var(--logo));color:#fff;display:grid;place-items:center}
-.nav-right{display:flex;align-items:center;gap:8px}
-.links{display:none;gap:6px;align-items:center}
-.links a,.links button,.drawer a,.drawer button{font:inherit;color:var(--tx);background:none;border:0;padding:8px 12px;border-radius:999px;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:8px}
-.links a:hover,.links button:hover,.drawer a:hover,.drawer button:hover{background:var(--pri3);color:var(--pri2)}
-.links .cta{background:var(--pri);color:#fff;font-weight:700}.links .cta:hover{background:var(--pri2);color:#fff}
-.iconbtn{border:1px solid var(--bd);background:var(--card);color:var(--tx);width:40px;height:40px;border-radius:11px;display:grid;place-items:center;cursor:pointer}
+/* Compact Top Navbar (3-bar sidebar trigger always visible on mobile & laptop) */
+nav{position:sticky;top:0;z-index:25;background:var(--nav);border-bottom:1px solid var(--bd);box-shadow:var(--sh)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:10px}
+.nav-start{display:flex;align-items:center;gap:10px;min-width:0}
+.nav-end{display:flex;align-items:center;gap:8px;flex:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:var(--tx);text-decoration:none;white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--logo));color:#fff;display:grid;place-items:center;flex:none}
+.iconbtn{border:1px solid var(--bd);background:var(--card);color:var(--tx);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none}
 .iconbtn:hover{border-color:var(--pri);color:var(--pri)}
-.drawer{display:none;border-top:1px solid var(--bd);background:var(--nav);padding:8px 14px 12px}
-.drawer.open{display:block}
-.drawer a,.drawer button{width:100%;border-radius:12px;padding:12px}
-.drawer .cta-m{background:var(--pri);color:#fff;font-weight:700;margin-top:4px}
-.drawer .cta-m:hover{background:var(--pri2);color:#fff}
-@media(min-width:760px){.links{display:flex}#burger,.drawer{display:none!important}}
 
-/* hero */
-.hero{background:radial-gradient(circle at 8% 110%,rgba(70,168,230,.55),transparent 55%),linear-gradient(135deg,#0b4278 0%,#1767b3 55%,#2275c2 100%);color:#fff;padding:14px 0 18px}
-.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:13px}
-.hero h1{margin:8px 0 2px;font-size:clamp(19px,3.2vw,27px);line-height:1.35}
-.stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:5px 12px}
-.stat b{display:block;font-size:16px;line-height:1.3}.stat span{font-size:11px;opacity:.85}
+/* Slide-in 3-Bar Sidebar Menu */
+.side-backdrop{position:fixed;inset:0;z-index:60;background:rgba(7,18,30,.52);opacity:0;pointer-events:none;transition:opacity .22s ease}
+.side-backdrop.open{opacity:1;pointer-events:auto}
+.sidebar{position:fixed;top:0;bottom:0;right:0;z-index:65;width:min(300px,84vw);background:var(--nav);border-left:1px solid var(--bd);box-shadow:-10px 0 32px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s cubic-bezier(.22,1,.36,1);padding-bottom:env(safe-area-inset-bottom)}
+.sidebar.open{transform:translateX(0)}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bd);min-height:56px}
+.side-head-title{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--tx)}
+.side-close{width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;display:grid;place-items:center;cursor:pointer}
+.side-nav{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.side-item{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:13px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-align:right;transition:border-color .15s ease,background .15s ease}
+.side-item:hover{border-color:var(--pri);background:var(--pri3);color:var(--pri2)}
+.side-item.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.side-item.primary:hover{background:var(--pri2);color:#fff}
+.side-item-meta{margin-right:auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.side-item.primary .side-item-meta{background:rgba(255,255,255,.22);color:#fff}
+.side-foot{padding:12px 14px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);direction:ltr}
+.ver-pill{display:inline-flex;align-items:center;background:var(--pri3);color:var(--pri2);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}
 
-/* sticky toolbar: spacious dedicated Cart row ABOVE searchbar (no filter chips!) */
-.searchbar{position:sticky;top:58px;z-index:15;background:var(--bg);padding:10px 0 9px;border-bottom:1px solid var(--bd)}
-.cart-row{display:none;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.cart-row.show{display:flex}
-.cart-trigger{display:inline-flex;align-items:center;gap:11px;background:none;border:0;padding:0;cursor:pointer;color:var(--tx);font:inherit;min-width:0}
-.cart-fab{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--pri);background:var(--card);color:var(--pri);display:grid;place-items:center;box-shadow:0 3px 12px rgba(15,60,110,.14);transition:transform .15s ease,background .15s ease,color .15s ease}
-.cart-trigger:active .cart-fab{transform:scale(.93)}
-.cart-fab.has-items{background:var(--pri);color:#fff}
-.cart-fab.pop{animation:cartPop .32s ease}
-@keyframes cartPop{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
-.cart-badge{position:absolute;top:-5px;left:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid var(--bg);direction:ltr}
-.cart-badge.show{display:flex}
-.cart-label{display:flex;flex-direction:column;align-items:flex-start;text-align:right;min-width:0}
-.cart-label strong{font-size:14.5px;font-weight:800;line-height:1.25;color:var(--tx)}
-.cart-label small{font-size:12px;color:var(--mut);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
-.cart-label small b{color:var(--pri);direction:ltr;display:inline-block}
-.count-pill{background:var(--pri3);color:var(--pri2);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;flex:none}
+/* Main Compact POS Workspace (Search -> Searched Product -> Permanently Open Cart) */
+.main-workspace{padding-top:10px;display:flex;flex-direction:column;gap:10px}
 
-.sw{position:relative;background:var(--card);border-radius:16px;box-shadow:0 4px 16px rgba(12,60,110,.10);display:flex;align-items:center;padding:0 12px;border:2px solid var(--bd)}
+/* Search Bar */
+.sw{position:relative;background:var(--card);border-radius:14px;box-shadow:var(--sh);display:flex;align-items:center;padding:0 12px;border:2px solid var(--bd)}
 .sw:focus-within{border-color:var(--pri)}
 .sw svg{color:var(--pri)}
-#q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:17.5px;padding:10px 10px}
-#clr{border:0;background:var(--bd);color:var(--tx);width:30px;height:30px;border-radius:50%;font-size:15px;display:none;cursor:pointer}
+#q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:16.5px;padding:10px 9px}
+#clr{border:0;background:var(--bd);color:var(--tx);width:28px;height:28px;border-radius:50%;font-size:14px;display:none;cursor:pointer;flex:none}
 
-/* status banner */
-#status{display:none;margin:10px 0 6px;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:600;border:1px solid transparent;line-height:1.6}
-#status.ok{display:block;background:var(--okbg);color:var(--ok);border-color:var(--okbd)}
-#status.err{display:block;background:var(--errbg);color:var(--err);border-color:var(--errbd)}
-#status.info{display:block;background:var(--pri3);color:var(--pri2);border-color:var(--bd)}
+/* Status Banner */
+#statusWrap{display:none;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600;border:1px solid transparent;line-height:1.55}
+#statusWrap.ok{display:flex;background:var(--okbg);color:var(--ok);border-color:var(--okbd)}
+#statusWrap.err{display:flex;background:var(--errbg);color:var(--err);border-color:var(--errbd)}
+#statusWrap.info{display:flex;background:var(--pri3);color:var(--pri2);border-color:var(--bd)}
+#statusText{flex:1;min-width:0}
+.status-close{border:0;background:transparent;color:inherit;font-size:15px;cursor:pointer;padding:0 4px;line-height:1;opacity:.75;flex:none}
 
-.sec{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:10px 0 8px}
-.sec h2{margin:0;font-size:17.5px}.sec small{color:var(--mut);display:block;font-size:12.5px;font-weight:400}
+/* Empty DB Prompt (only when 0 products loaded) */
+.empty-db{display:none;text-align:center;color:var(--mut);padding:24px 16px;background:var(--card);border:1px dashed var(--bd);border-radius:16px}
+.empty-db.show{display:block}
+.empty-db h3{margin:0 0 6px;color:var(--tx);font-size:16.5px}
+.empty-db p{margin:0 auto 14px;max-width:420px;font-size:13.5px;line-height:1.65}
+.empty-btn{font:inherit;font-weight:700;background:var(--pri);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.empty-btn:hover{background:var(--pri2)}
 
-/* list & cards */
-#list{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:700px){#list{grid-template-columns:1fr 1fr}}
-@media(min-width:1000px){#list{grid-template-columns:1fr 1fr 1fr}}
-@media(min-width:1400px){.wrap{max-width:1360px}#list{grid-template-columns:repeat(4,1fr)}}
-@media(max-height:520px){nav{position:static}.searchbar{position:static}.hero{padding:10px 0 14px}.stats{display:none}}
-@media(max-width:340px){.vals{gap:5px}.v b{font-size:16px}.v.buy b{font-size:18px}.nm{font-size:15px}}
+/* Search Results Area (HIDDEN completely when search box is empty!) */
+.search-results{display:none;flex-direction:column;gap:6px}
+.search-results.show{display:flex}
+.sr-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.sr-cnt{font-size:12.5px;font-weight:700;color:var(--pri2);background:var(--pri3);padding:2px 10px;border-radius:999px}
+.sr-clear{font:inherit;font-size:12px;font-weight:700;border:0;background:transparent;color:var(--mut);cursor:pointer;padding:2px 6px}
+.sr-clear:hover{color:var(--err)}
+.sr-list{display:grid;grid-template-columns:1fr;gap:8px;max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1px}
+@media(min-width:720px){.sr-list{grid-template-columns:1fr 1fr}}
+.sr-empty{text-align:center;color:var(--mut);padding:16px 12px;background:var(--card);border:1px dashed var(--bd);border-radius:13px;font-size:13.5px}
 
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:var(--sh);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+/* Product Card (shared between Search Results & Catalog Panel; fully selectable/copyable) */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 11px;box-shadow:var(--sh);touch-action:manipulation}
 .card.flag{border-color:var(--errbd)}
-.top{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
-.code{flex:none;background:var(--pri3);color:var(--pri2);font-weight:800;font-size:13px;border-radius:9px;padding:3px 9px;direction:ltr}
-.nm{margin:0;font-size:16px;font-weight:700;line-height:1.45;word-break:break-word;flex:1}
+.top{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.code{flex:none;background:var(--pri3);color:var(--pri2);font-weight:800;font-size:12.5px;border-radius:8px;padding:2px 8px;direction:ltr}
+.nm{margin:0;font-size:15px;font-weight:700;line-height:1.45;word-break:break-word;flex:1}
 .badge-err{font-size:11px;font-weight:700;background:var(--errbg);color:var(--err);border:1px solid var(--errbd);border-radius:8px;padding:2px 7px;white-space:nowrap}
 
-/* add to cart (+) button on card */
 .add-btn{flex:none;min-width:34px;height:34px;padding:0 8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--pri);font:inherit;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:background .15s ease,color .15s ease,transform .12s ease}
 .add-btn:active{transform:scale(.92)}
 .add-btn.in-cart{background:var(--pri);border-color:var(--pri);color:#fff}
 .add-btn svg{width:16px;height:16px}
 
-.vals{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:8px}
-.v{border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px 4px;text-align:center;transition:background .2s ease,border-color .2s ease}
-.v span{display:block;font-size:12px;color:var(--mut)}
-.v b{font-size:18px;direction:ltr;display:inline-block}
+.vals{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:7px}
+.v{border-radius:11px;background:var(--bg);border:1px solid transparent;padding:5px 4px;text-align:center;transition:background .2s ease,border-color .2s ease}
+.v span{display:block;font-size:11.5px;color:var(--mut)}
+.v b{font-size:17px;direction:ltr;display:inline-block}
 .v.low b{color:var(--err)}
 
-/* Feature 1: Purchase price box completely blank & natural until double-tapped (phone) or double-clicked (laptop mouse) */
+/* Purchase price box: blank until double-tapped (phone) or double-clicked (laptop), copyable when revealed */
 .v.buy{background:var(--bg);border-color:transparent;cursor:default}
 .v.buy span,.v.buy b{visibility:hidden;opacity:0;transition:opacity .18s ease}
 .card.revealed .v.buy{background:var(--buybg);border-color:var(--buybd)}
 .card.revealed .v.buy span,.card.revealed .v.buy b{visibility:visible;opacity:1}
-.card.revealed .v.buy b{color:var(--buy);font-size:20px}
-
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:34px 16px;background:var(--card);border:1px dashed var(--bd);border-radius:16px}
-.empty h3{margin:0 0 8px;color:var(--tx);font-size:18px}
-.empty p{margin:0 auto 16px;max-width:440px;font-size:14px;line-height:1.7}
-.empty-btn{font:inherit;font-weight:700;background:var(--pri);color:#fff;border:0;border-radius:999px;padding:11px 22px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.empty-btn:hover{background:var(--pri2)}
-
-.more-wrap{grid-column:1/-1;text-align:center;padding:8px 0}
-.more-btn{font:inherit;font-weight:700;background:var(--card);color:var(--pri2);border:1px solid var(--pri);border-radius:999px;padding:10px 24px;cursor:pointer}
+.card.revealed .v.buy b{color:var(--buy);font-size:19px}
 mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 
-/* Bottom Sheet Cart & Live Invoice */
-.sheet-backdrop{position:fixed;inset:0;z-index:50;background:rgba(7,18,30,.54);opacity:0;pointer-events:none;transition:opacity .24s ease}
-.sheet-backdrop.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:55;max-width:680px;margin:0 auto;max-height:92vh;background:var(--card);border-radius:22px 22px 0 0;border:1px solid var(--bd);border-bottom:0;box-shadow:0 -10px 36px rgba(0,0,0,.28);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .28s cubic-bezier(.22,1,.36,1);padding-bottom:env(safe-area-inset-bottom)}
-.sheet.open{transform:translateY(0)}
-.sheet-handle{width:40px;height:4px;border-radius:999px;background:var(--bd);margin:8px auto 2px;flex:none}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px 10px;border-bottom:1px solid var(--bd);flex:none}
-.sheet-title{display:flex;align-items:center;gap:7px;margin:0;font-size:16px;font-weight:800}
-.sheet-title .cnt-pill{background:var(--pri3);color:var(--pri2);font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700}
-.sheet-title .inv-pill{background:var(--bg);color:var(--mut);border:1px solid var(--bd);font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700;direction:ltr}
-.sheet-head-actions{display:flex;align-items:center;gap:6px}
-.btn-clear-cart{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--errbd);background:var(--errbg);color:var(--err);border-radius:999px;padding:5px 10px;cursor:pointer}
-.btn-close-sheet{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;display:grid;place-items:center;cursor:pointer}
+/* Feature 4: Permanently Open Inline Cart Panel (cannot be closed or hidden!) */
+.cart-panel{background:var(--card);border:1.5px solid var(--bd);border-radius:18px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--card)}
+.cart-title{display:flex;align-items:center;gap:7px;margin:0;font-size:15.5px;font-weight:800;flex-wrap:wrap}
+.cart-title svg{width:19px;height:19px;color:var(--pri)}
+.cnt-pill{background:var(--pri3);color:var(--pri2);font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700}
+.inv-pill{background:var(--bg);color:var(--mut);border:1px solid var(--bd);font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:700;direction:ltr}
+.btn-clear-cart{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--errbd);background:var(--errbg);color:var(--err);border-radius:999px;padding:4px 11px;cursor:pointer}
 
-.wa-sent-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;background:var(--okbg);color:var(--ok);border-bottom:1px solid var(--okbd);font-size:12.5px;font-weight:700;flex:none}
+.wa-sent-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;background:var(--okbg);color:var(--ok);border-bottom:1px solid var(--okbd);font-size:12.5px;font-weight:700}
 .wa-sent-bar.show{display:flex}
 .wa-sent-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .wa-action-btn{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--ok);background:var(--ok);color:#fff;border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
 .wa-action-btn.ghost{background:transparent;color:var(--ok)}
 
-.sheet-body{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
-.cart-empty{text-align:center;color:var(--mut);padding:34px 12px;font-size:14px;line-height:1.7}
+.cart-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.cart-empty{text-align:center;color:var(--mut);padding:26px 12px;font-size:13.5px;line-height:1.7}
 
 /* Compact Cart Item Card */
 .c-item{background:var(--bg);border:1px solid var(--bd);border-radius:13px;padding:9px 10px}
@@ -208,8 +193,9 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .c-item-profit.zero{color:var(--buy)}
 .c-item-profit.loss{color:var(--err)}
 
-/* Cart Footer */
-.sheet-foot{border-top:1px solid var(--bd);padding:10px 14px 12px;background:var(--card);flex:none}
+/* Cart Footer (Totals, Profit, Note, WhatsApp PDF & Download PDF) */
+.cart-foot{border-top:1px solid var(--bd);padding:10px 13px 13px;background:var(--card)}
+.cart-foot:empty{display:none}
 .g-disc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--bd)}
 .g-disc-row label{font-size:12.5px;font-weight:700;color:var(--tx);white-space:nowrap}
 .g-disc-input{width:110px;height:32px;padding:0 8px;border-radius:8px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px;font-weight:700;direction:ltr;text-align:center;outline:none}
@@ -222,7 +208,6 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .sum-row.net{font-size:15px;font-weight:800;color:var(--tx);padding-top:5px;border-top:1px dashed var(--bd)}
 .sum-row.net b{font-size:19px;color:var(--pri)}
 
-/* Direct Live Profit Box */
 .profit-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 11px;border-radius:11px;margin-bottom:8px;background:var(--okbg);border:1px solid var(--okbd);color:var(--ok);font-size:13px;font-weight:700}
 .profit-box.zero{background:var(--buybg);border-color:var(--buybd);color:var(--buy)}
 .profit-box.loss{background:var(--errbg);border-color:var(--errbd);color:var(--err)}
@@ -243,13 +228,46 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .btn-dl-pdf:hover{border-color:var(--pri);color:var(--pri)}
 .btn-dl-pdf svg{width:18px;height:18px}
 
-/* PDF Rename Modal */
-.modal-backdrop{position:fixed;inset:0;z-index:70;background:rgba(7,18,30,.62);display:none;align-items:center;justify-content:center;padding:16px}
+/* Full Product List Overlay Panel (opened from Sidebar -> قائمة المنتجات) */
+.catalog-overlay{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column}
+.catalog-overlay.open{display:flex}
+.catalog-head{flex:none;background:var(--nav);border-bottom:1px solid var(--bd);padding:10px 14px;box-shadow:var(--sh)}
+.catalog-head-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.catalog-title-grp{display:flex;align-items:center;gap:8px}
+.catalog-title-grp h3{margin:0;font-size:16.5px;font-weight:800}
+.catalog-back{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.catalog-back:hover{border-color:var(--pri);color:var(--pri)}
+.catalog-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.catalog-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.catalog-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.catalog-grid{grid-template-columns:1fr 1fr 1fr}}
+.more-wrap{grid-column:1/-1;text-align:center;padding:8px 0}
+.more-btn{font:inherit;font-weight:700;background:var(--card);color:var(--pri2);border:1px solid var(--pri);border-radius:999px;padding:10px 24px;cursor:pointer}
+
+/* Modals (About Page + PDF Rename) */
+.modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(7,18,30,.62);display:none;align-items:center;justify-content:center;padding:16px}
 .modal-backdrop.open{display:flex}
-.modal-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 16px 16px;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:modalIn .18s ease}
+.modal-card{width:100%;max-width:430px;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 16px 16px;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:modalIn .18s ease}
 @keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-.modal-card h4{margin:0 0 6px;font-size:16.5px;font-weight:800;color:var(--tx)}
-.modal-card p{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.55}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.modal-card h4{margin:0;font-size:16.5px;font-weight:800;color:var(--tx)}
+.modal-card p{margin:0 0 12px;font-size:13.5px;color:var(--mut);line-height:1.6}
+
+/* About modal specific */
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.about-stat{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;text-align:center}
+.about-stat b{display:block;font-size:16px;color:var(--tx);direction:ltr}
+.about-stat span{font-size:11.5px;color:var(--mut)}
+.about-meta-line{font-size:12px;color:var(--mut);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;margin-bottom:12px;word-break:break-word}
+.about-credit{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#0b2540;color:#fff;margin-bottom:12px;direction:ltr}
+.about-dev{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800}
+.about-ver{display:inline-flex;align-items:center;background:rgba(197,162,85,.24);border:1px solid rgba(197,162,85,.55);color:#f4dfa4;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.about-actions{display:flex;flex-direction:column;gap:8px}
+.about-btn{width:100%;min-height:42px;padding:8px 12px;border-radius:11px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.about-btn:hover{border-color:var(--pri);color:var(--pri)}
+.about-btn.danger{background:var(--errbg);border-color:var(--errbd);color:var(--err)}
+
+/* PDF Rename Modal */
 .fname-row{display:flex;align-items:center;border:2px solid var(--bd);border-radius:12px;background:var(--bg);overflow:hidden;margin-bottom:8px}
 .fname-row:focus-within{border-color:var(--pri);background:var(--card)}
 .fname-input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:15px;font-weight:700;padding:10px 12px}
@@ -262,128 +280,151 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .modal-btn-pri:hover{background:var(--pri2)}
 .modal-btn-cancel{background:var(--bg);color:var(--tx);border-color:var(--bd)}
 .modal-btn-cancel:hover{border-color:var(--pri);color:var(--pri)}
-
-/* footer */
-footer{margin-top:30px;background:#0b2540;color:#cbd8e1;padding:26px 0 calc(84px + env(safe-area-inset-bottom))}
-footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
-footer .brand{color:#fff}
-footer p{margin:6px 0 0;font-size:13px;max-width:480px;opacity:.88}
-footer button{font:inherit;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:9px 16px;cursor:pointer;display:flex;gap:8px;align-items:center}
-footer button:hover{background:rgba(255,255,255,.12)}
-footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
-.credit{width:100%;border-top:1px solid rgba(255,255,255,.14);padding-top:14px;margin-top:2px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;direction:ltr;font-size:13px}
-.credit-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.credit b{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(70,168,230,.30),rgba(26,116,196,.45));border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;letter-spacing:.2px}
-.ver-badge{display:inline-flex;align-items:center;background:rgba(197,162,85,.22);border:1px solid rgba(197,162,85,.55);color:#f4dfa4;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.3px}
-.credit .copy-txt{opacity:.68}
-#reset{font-size:12px;padding:7px 14px;display:none}
-#top{position:fixed;left:14px;bottom:16px;width:46px;height:46px;border-radius:50%;border:0;background:var(--pri);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);display:none;place-items:center;cursor:pointer;z-index:30}
 </style>
 </head>
 <body>
+
+<!-- Compact Sticky Navbar -->
 <nav>
  <div class="wrap">
-  <a class="brand" href="#" id="home"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>بحث المنتجات</a>
-  <div class="nav-right">
-   <div class="links">
-    <a href="#list">قائمة المنتجات</a>
-    <a href="#about">عن الصفحة</a>
-    <button class="cta" id="upd1"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>تحديث من نسخة (.dbz)</button>
-   </div>
-   <button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر" title="تبديل الوضع الليلي والنهاري"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-   <button class="iconbtn" id="burger" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="nav-start">
+   <button class="iconbtn" id="burger" aria-label="القائمة الجانبية" title="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+   <a class="brand" href="#" id="home"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>بحث المنتجات</a>
   </div>
- </div>
- <div class="drawer" id="drawer">
-  <a href="#list" class="dl">قائمة المنتجات</a>
-  <a href="#about" class="dl">عن الصفحة</a>
-  <button id="resetInvDrawer"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvDrawerTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
-  <button class="cta-m" id="upd2"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>تحديث المخزون من نسخة دفتري (.dbz)</button>
+  <div class="nav-end">
+   <button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر" title="تبديل الوضع الليلي والنهاري"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
  </div>
 </nav>
 
-<header class="hero"><div class="wrap">
- <span class="pill"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>بياناتك محفوظة على جهازك فقط · يقبل نسخ دفتري (.dbz) فقط</span>
- <h1>ابحث عن أي منتج في ثوانٍ</h1>
- <div class="stats">
-  <div class="stat"><b id="s1">0</b><span>منتج في القائمة</span></div>
-  <div class="stat"><b id="s2" dir="ltr">—</b><span>تاريخ نسخة البيانات</span></div>
+<!-- 3-Bar Sidebar Drawer (Exactly 3 options) -->
+<div class="side-backdrop" id="sideBackdrop"></div>
+<aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية" aria-hidden="true">
+ <div class="side-head">
+  <span class="side-head-title"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>القائمة</span>
+  <button class="side-close" id="sideClose" aria-label="إغلاق">✕</button>
  </div>
-</div></header>
-
-<div class="searchbar"><div class="wrap">
- <div class="cart-row" id="cartRow">
-  <button class="cart-trigger" id="cartBtn" aria-label="سلة الفاتورة" title="فتح سلة الفاتورة">
-   <span class="cart-fab" id="cartFab">
-    <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6.5"/></svg>
-    <span class="cart-badge" id="cartBadge">0</span>
-   </span>
-   <span class="cart-label">
-    <strong>سلة الفاتورة</strong>
-    <small id="cartSummaryLine">اضغط + لإضافة منتجات</small>
-   </span>
+ <div class="side-nav">
+  <button class="side-item primary" id="sideUploadBtn">
+   <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+   <span>تحديث من نسخة DBZ</span>
   </button>
-  <span class="count-pill" id="cnt">0 منتج</span>
+  <button class="side-item" id="sideAboutBtn">
+   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+   <span>حول الصفحة</span>
+  </button>
+  <button class="side-item" id="sideCatalogBtn">
+   <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+   <span>قائمة المنتجات</span>
+   <span class="side-item-meta" id="sideCountBadge">0</span>
+  </button>
  </div>
+ <div class="side-foot">
+  <span>Developed by Khaled</span>
+  <span class="ver-pill">Version 4.5</span>
+ </div>
+</aside>
+
+<!-- Main Single-Screen Workspace -->
+<main class="wrap main-workspace">
+
+ <!-- Search Bar -->
  <div class="sw">
   <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
   <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الباركود…">
   <button id="clr" aria-label="مسح">✕</button>
  </div>
-</div></div>
 
-<main class="wrap">
- <div id="status" role="status" aria-live="polite"></div>
- <div class="sec"><div><h2>قائمة المنتجات<small>مرتبة حسب الباركود</small></h2></div></div>
- <div id="list"></div>
+ <!-- Dismissible Status Banner -->
+ <div id="statusWrap" role="status" aria-live="polite">
+  <span id="statusText"></span>
+  <button class="status-close" id="statusClose" aria-label="إغلاق">✕</button>
+ </div>
+
+ <!-- Shown ONLY when no DBZ data has been uploaded yet -->
+ <div class="empty-db" id="emptyDbBox">
+  <h3>لم يتم تحميل مخزون بعد</h3>
+  <p>لحماية خصوصية أسعار الشراء على GitHub، هذه الصفحة لا تحتوي على بيانات مدمجة. اختر ملف النسخة الاحتياطية <b>(.dbz)</b> من برنامج دفتري وسيُحفظ على جهازك فقط.</p>
+  <button class="empty-btn" id="firstUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>اختيار ملف دفتري (.dbz)</button>
+ </div>
+
+ <!-- Search Results (hidden when search box is empty; shows ONLY searched product(s)) -->
+ <section class="search-results" id="searchArea" aria-label="نتائج البحث">
+  <div class="sr-bar">
+   <span class="sr-cnt" id="srCount">النتائج: 0</span>
+   <button class="sr-clear" id="srClearBtn">مسح البحث</button>
+  </div>
+  <div class="sr-list" id="searchList"></div>
+ </section>
+
+ <!-- Permanently Open Cart Panel (always visible directly beneath search bar / search result) -->
+ <section class="cart-panel" id="cartPanel" aria-label="سلة الفاتورة">
+  <div class="cart-head">
+   <h2 class="cart-title">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6.5"/></svg>
+    <span>سلة الفاتورة</span>
+    <span class="cnt-pill" id="sheetCount">0 صنف</span>
+    <span class="inv-pill" id="sheetInvNum">#1</span>
+   </h2>
+   <button class="btn-clear-cart" id="clearCartBtn" style="display:none">إفراغ</button>
+  </div>
+  <div class="wa-sent-bar" id="waSentBar">
+   <span id="waSentMsg">تم تجهيز فاتورة PDF</span>
+   <div class="wa-sent-actions">
+    <a class="wa-action-btn ghost" id="waWebLink" href="https://web.whatsapp.com" target="_blank" rel="noopener" style="display:none">فتح واتساب ويب</a>
+    <button class="wa-action-btn" id="waNewSaleBtn">فاتورة جديدة</button>
+   </div>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot" id="cartFoot"></div>
+ </section>
+
 </main>
 
-<footer id="about"><div class="wrap">
- <div>
-  <span class="brand"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>بحث المنتجات</span>
-  <p>أداة بحث محلية لأسعار الشراء والبيع والكميات وإصدار فواتير PDF للأرشفة في برنامج دفتري. تقبل ملفات النسخة الاحتياطية لبرنامج دفتري بصيغة (.dbz) فقط دون إرسال بياناتك لأي خادم.</p>
- </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap">
-  <button id="upd3"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>تحديث من نسخة (.dbz)</button>
-  <button id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
-  <button id="reset">مسح البيانات من هذا الجهاز</button>
- </div>
- <small id="meta"></small>
- <div class="credit">
-  <div class="credit-left">
-   <b><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</b>
-   <span class="ver-badge">Version 4.4</span>
-  </div>
-  <span class="copy-txt">© 2026 · Product Search (DBZ)</span>
- </div>
-</div></footer>
-
-<!-- Bottom Sheet Cart -->
-<div class="sheet-backdrop" id="cartBackdrop"></div>
-<section class="sheet" id="cartSheet" aria-label="سلة الفاتورة" aria-hidden="true">
- <div class="sheet-handle"></div>
- <div class="sheet-head">
-  <h3 class="sheet-title">سلة الفاتورة <span class="cnt-pill" id="sheetCount">0</span> <span class="inv-pill" id="sheetInvNum">#1</span></h3>
-  <div class="sheet-head-actions">
-   <button class="btn-clear-cart" id="clearCartBtn">إفراغ</button>
-   <button class="btn-close-sheet" id="closeCartBtn" aria-label="إغلاق">✕</button>
+<!-- Full Products Catalog Overlay (opened from Sidebar -> قائمة المنتجات) -->
+<section class="catalog-overlay" id="catalogOverlay" aria-label="قائمة المنتجات" aria-hidden="true">
+ <div class="catalog-head">
+  <div class="catalog-head-inner">
+   <div class="catalog-title-grp">
+    <h3>قائمة المنتجات</h3>
+    <span class="cnt-pill" id="catalogCnt">0 منتج</span>
+   </div>
+   <button class="catalog-back" id="catalogCloseBtn">✕ إغلاق والعودة للسلة</button>
   </div>
  </div>
- <div class="wa-sent-bar" id="waSentBar">
-  <span id="waSentMsg">تم تجهيز فاتورة PDF</span>
-  <div class="wa-sent-actions">
-   <a class="wa-action-btn ghost" id="waWebLink" href="https://web.whatsapp.com" target="_blank" rel="noopener" style="display:none">فتح واتساب ويب</a>
-   <button class="wa-action-btn" id="waNewSaleBtn">فاتورة جديدة</button>
-  </div>
+ <div class="catalog-body">
+  <div class="catalog-grid" id="catalogList"></div>
  </div>
- <div class="sheet-body" id="cartBody"></div>
- <div class="sheet-foot" id="cartFoot"></div>
 </section>
+
+<!-- About Page Modal (opened from Sidebar -> حول الصفحة) -->
+<div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+ <div class="modal-card">
+  <div class="modal-head">
+   <h4 id="aboutTitle">حول الصفحة</h4>
+   <button class="side-close" id="aboutCloseBtn" aria-label="إغلاق">✕</button>
+  </div>
+  <p>أداة بحث محلية سريعة في أسعار الشراء والبيع والكميات وإصدار فواتير PDF متّجهة للأرشفة والإدخال في برنامج دفتري. تقبل ملفات النسخة الاحتياطية لبرنامج دفتري بصيغة (<b>.dbz</b>) فقط، وتحفظ بياناتك على جهازك وحده دون إرسالها إلى أي خادم.</p>
+  <div class="about-stats">
+   <div class="about-stat"><b id="s1">0</b><span>منتج في القائمة</span></div>
+   <div class="about-stat"><b id="s2">—</b><span>تاريخ نسخة البيانات</span></div>
+  </div>
+  <div class="about-meta-line" id="meta">لم يتم تحميل أي نسخة احتياطية على هذا الجهاز بعد.</div>
+  <div class="about-credit">
+   <span class="about-dev"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</span>
+   <span class="about-ver">Version 4.5</span>
+  </div>
+  <div class="about-actions">
+   <button class="about-btn" id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
+   <button class="about-btn danger" id="reset" style="display:none">مسح البيانات من هذا الجهاز</button>
+  </div>
+ </div>
+</div>
 
 <!-- PDF Filename Dialog -->
 <div class="modal-backdrop" id="pdfNameModal" role="dialog" aria-modal="true" aria-labelledby="pdfNameTitle">
  <div class="modal-card">
-  <h4 id="pdfNameTitle">تسمية ملف الفاتورة (PDF)</h4>
+  <h4 id="pdfNameTitle" style="margin-bottom:6px">تسمية ملف الفاتورة (PDF)</h4>
   <p>اكتب الاسم الذي تريد حفظ الفاتورة به على جهازك، وسيتم تنزيلها بصيغة <b>.pdf</b> تلقائياً:</p>
   <div class="fname-row">
    <input class="fname-input" id="pdfNameInput" type="text" dir="auto" maxlength="90" autocomplete="off" placeholder="مثال: فاتورة_خالد">
@@ -397,14 +438,13 @@ footer small{display:block;margin-top:6px;opacity:.7;width:100%;font-size:12px}
  </div>
 </div>
 
-<button id="top" aria-label="إلى الأعلى"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <input id="file" type="file" hidden>
 
 <script>
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 4.4";
+var APP_VERSION = "Version 4.5";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var CART_KEY = "pp_cart_v2";
@@ -419,12 +459,12 @@ var products = [];
 var productMap = Object.create(null);
 var dataTs = "";
 var dataFile = "";
-var showAllResults = false;
+var showAllCatalog = false;
 var renderTimer = null;
 var cachedBrotli = null;
 var cartState = { items: [], globalDiscount: 0, note: '' };
 var revealedTimers = Object.create(null);
-var activeInvForCart = null; // keep invoice # stable if user clicks share/download twice on same sale
+var activeInvForCart = null;
 
 function $(id){ return document.getElementById(id); }
 
@@ -613,12 +653,7 @@ function esc(s){
 function isBadPrice(p){
   return p.b <= 0 || p.s <= 0 || p.s < p.b;
 }
-function setStatus(type, text){
-  var el = $('status');
-  if(!text){ el.className = ''; el.textContent = ''; return; }
-  el.className = type;
-  el.textContent = text;
-}
+
 function round2(n){
   return Math.round((Number(n) || 0) * 100) / 100;
 }
@@ -1813,20 +1848,29 @@ function downloadBlobFile(file){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
 }
 
-/* ===================== CART STATE & LIVE CALCULATIONS ===================== */
+
+
+/* ===================== STATUS HELPER OVERRIDE (DISMISSIBLE BAR) ===================== */
+function setStatus(type, text){
+  var wrap = $('statusWrap');
+  var txt = $('statusText');
+  if(!text){
+    wrap.className = '';
+    txt.textContent = '';
+    return;
+  }
+  wrap.className = type;
+  txt.textContent = text;
+}
+
+/* ===================== CART STATE & PERMANENTLY OPEN CART UI ===================== */
 function saveCart(){
   try { localStorage.setItem(CART_KEY, JSON.stringify(cartState)); } catch(_){}
-  updateCartBar();
+  updateCartHeaderInfo();
 }
 function loadCart(){
   var loaded = null;
   try { loaded = JSON.parse(localStorage.getItem(CART_KEY) || 'null'); } catch(_){}
-  if(!loaded){
-    try {
-      var oldArr = JSON.parse(localStorage.getItem('pp_cart_v1') || 'null');
-      if(Array.isArray(oldArr)) loaded = { items: oldArr, globalDiscount: 0, note: '' };
-    } catch(_){}
-  }
   if(loaded && Array.isArray(loaded.items)){
     cartState.items = loaded.items.filter(function(it){
       return it && it.c && productMap[it.c] && Number(it.qty) > 0;
@@ -1842,7 +1886,7 @@ function loadCart(){
   } else {
     cartState = { items: [], globalDiscount: 0, note: '' };
   }
-  updateCartBar();
+  updateCartHeaderInfo();
 }
 function getCartItem(code){
   for(var i = 0; i < cartState.items.length; i++){
@@ -1890,26 +1934,37 @@ function computeCartMetrics(){
     hasZeroCost: hasZeroCost
   };
 }
-function updateCartBar(animate){
-  var m = computeCartMetrics();
-  var badge = $('cartBadge');
-  var fab = $('cartFab');
-  var sumLine = $('cartSummaryLine');
-
-  badge.textContent = m.totalUnits > 99 ? '99+' : String(m.totalUnits);
-  badge.classList.toggle('show', m.totalUnits > 0);
-  fab.classList.toggle('has-items', m.totalUnits > 0);
+function updateCartHeaderInfo(){
   $('sheetCount').textContent = cartState.items.length + ' صنف';
-
-  if(m.totalUnits > 0){
-    sumLine.innerHTML = cartState.items.length + ' صنف (' + m.totalUnits + ' قطعة) · الصافي: <b>' + fmt(m.netTotal) + '</b>';
-  } else {
-    sumLine.textContent = 'اضغط + لإضافة منتجات للفاتورة';
+  $('clearCartBtn').style.display = cartState.items.length ? 'inline-block' : 'none';
+}
+function syncAddButtons(code){
+  var sel = '.add-btn[data-add="' + code.replace(/"/g, '\\"') + '"]';
+  var btns = document.querySelectorAll(sel);
+  var cur = getCartItem(code);
+  for(var i = 0; i < btns.length; i++){
+    var b = btns[i];
+    if(cur){
+      b.classList.add('in-cart');
+      b.innerHTML = '<span>' + cur.qty + '</span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    } else {
+      b.classList.remove('in-cart');
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    }
   }
-  if(animate){
-    fab.classList.remove('pop');
-    void fab.offsetWidth;
-    fab.classList.add('pop');
+}
+function syncAllAddButtons(){
+  var btns = document.querySelectorAll('.add-btn[data-add]');
+  for(var i = 0; i < btns.length; i++){
+    var code = btns[i].getAttribute('data-add');
+    var cur = getCartItem(code);
+    if(cur){
+      btns[i].classList.add('in-cart');
+      btns[i].innerHTML = '<span>' + cur.qty + '</span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    } else {
+      btns[i].classList.remove('in-cart');
+      btns[i].innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    }
   }
 }
 function addToCart(code){
@@ -1919,40 +1974,19 @@ function addToCart(code){
   if(item) item.qty += 1;
   else cartState.items.push({ c: code, qty: 1, discount: 0 });
   saveCart();
-  updateCartBar(true);
-  if(navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
-  var btn = document.querySelector('.add-btn[data-add="' + code.replace(/"/g, '\\"') + '"]');
-  if(btn){
-    var cur = getCartItem(code);
-    btn.classList.add('in-cart');
-    btn.innerHTML = '<span>' + cur.qty + '</span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
-  }
-}
-function openCart(){
-  $('waSentBar').classList.remove('show');
-  $('waWebLink').style.display = 'none';
   updateInvoiceCounterUI();
   renderCart();
-  $('cartBackdrop').classList.add('open');
-  $('cartSheet').classList.add('open');
-  $('cartSheet').setAttribute('aria-hidden', 'false');
-  document.body.classList.add('sheet-open');
-}
-function closeCart(){
-  $('cartBackdrop').classList.remove('open');
-  $('cartSheet').classList.remove('open');
-  $('cartSheet').setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('sheet-open');
+  syncAddButtons(code);
+  if(navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
 }
 function renderCart(){
   var body = $('cartBody');
   var foot = $('cartFoot');
-  $('sheetCount').textContent = cartState.items.length + ' صنف';
-  $('clearCartBtn').style.display = cartState.items.length ? 'inline-block' : 'none';
+  updateCartHeaderInfo();
 
   if(!cartState.items.length){
     $('waSentBar').classList.remove('show');
-    body.innerHTML = '<div class="cart-empty">السلة فارغة حالياً.<br>اضغط على زر <b>+</b> في أي بطاقة منتج لإضافته للفاتورة وحساب الخصم والربح ومشاركتها كـ PDF.</div>';
+    body.innerHTML = '<div class="cart-empty">السلة مفتوحة وجاهزة.<br>ابحث عن أي منتج في الأعلى ثم اضغط على زر <b>+</b> لينتقل هنا مباشرة.</div>';
     foot.innerHTML = '';
     return;
   }
@@ -2090,6 +2124,7 @@ function updateCartTotalsUI(precomputed){
   pWarn.classList.toggle('show', m.hasZeroCost);
 }
 
+/* ===================== INVOICE NUMBERING & PDF ACTIONS ===================== */
 function peekInvoiceMeta(){
   if(activeInvForCart) return activeInvForCart;
   var now = new Date();
@@ -2124,11 +2159,8 @@ function updateInvoiceCounterUI(){
     var st = JSON.parse(localStorage.getItem(INV_SEQ_KEY) || 'null');
     if(st && st.date === today && Number(st.seq) >= 1) nextSeq = Number(st.seq) + 1;
   } catch(_){}
-  var label = 'تصفير عداد الفواتير (التالي: ' + nextSeq + ')';
   var fTxt = $('resetInvTxt');
-  var dTxt = $('resetInvDrawerTxt');
-  if(fTxt) fTxt.textContent = label;
-  if(dTxt) dTxt.textContent = label;
+  if(fTxt) fTxt.textContent = 'تصفير عداد الفواتير (التالي: ' + nextSeq + ')';
   var invPill = $('sheetInvNum');
   if(invPill){
     var shown = activeInvForCart ? activeInvForCart.num : String(nextSeq);
@@ -2142,14 +2174,9 @@ function resetInvoiceCounter(){
     localStorage.removeItem('pp_inv_seq_v1');
   } catch(_){}
   activeInvForCart = null;
-  $('drawer').classList.remove('open');
   updateInvoiceCounterUI();
+  closeAboutModal();
   setStatus('ok', 'تم تصفير عداد الفواتير بنجاح — الفاتورة القادمة ستبدأ من رقم 1.');
-  var fTxt = $('resetInvTxt');
-  if(fTxt){
-    fTxt.textContent = 'تم التصفير ← التالي: 1 ✓';
-    setTimeout(updateInvoiceCounterUI, 2400);
-  }
 }
 
 function showFontMissingMsg(){
@@ -2217,7 +2244,6 @@ function updatePdfNamePreview(){
   var defBase = 'invoice-' + inv.date + '-' + inv.num;
   $('pdfNamePreview').textContent = sanitizePdfFileName($('pdfNameInput').value, defBase);
 }
-
 function openPdfNameModal(){
   if(!cartState.items.length) return;
   preloadPdfFonts().catch(function(){});
@@ -2227,16 +2253,13 @@ function openPdfNameModal(){
   inp.value = defBase;
   updatePdfNamePreview();
   $('pdfNameModal').classList.add('open');
-  setTimeout(function(){
-    inp.focus();
-    inp.select();
-  }, 40);
+  syncBodyScrollLock();
+  setTimeout(function(){ inp.focus(); inp.select(); }, 40);
 }
-
 function closePdfNameModal(){
   $('pdfNameModal').classList.remove('open');
+  syncBodyScrollLock();
 }
-
 async function confirmPdfDownload(){
   if(!cartState.items.length) return;
   var btn = $('confirmPdfDlBtn');
@@ -2265,7 +2288,7 @@ async function confirmPdfDownload(){
   }
 }
 
-/* ===================== DATA & SEARCH ===================== */
+/* ===================== DATA, SEARCH RESULTS & CATALOG PANEL ===================== */
 function setData(rows, ts, fileName){
   productMap = Object.create(null);
   products = (rows || []).map(function(r){
@@ -2297,12 +2320,14 @@ function setData(rows, ts, fileName){
   var d = dataTs ? dataTs.slice(0, 10) : '—';
   $('s1').textContent = products.length;
   $('s2').textContent = d;
+  $('sideCountBadge').textContent = products.length;
+  $('catalogCnt').textContent = products.length + ' منتج';
   $('meta').textContent = products.length
     ? ('البيانات المحلية: ' + d + ' · ' + products.length + ' منتجاً' + (dataFile ? (' · ' + dataFile) : ''))
     : 'لم يتم تحميل أي نسخة احتياطية على هذا الجهاز بعد.';
 
-  $('reset').style.display = products.length ? 'flex' : 'none';
-  $('cartRow').classList.toggle('show', products.length > 0);
+  $('reset').style.display = products.length ? 'inline-flex' : 'none';
+  $('emptyDbBox').classList.toggle('show', products.length === 0);
 
   loadCart();
 }
@@ -2332,7 +2357,7 @@ function hl(name, toks){
 
 function searchProducts(rawQ){
   var qf = normFuzzy(rawQ);
-  if(!qf) return { res: products, toks: [] };
+  if(!qf) return { res: [], toks: [] };
 
   var toks = qf.split(' ').filter(Boolean);
   var padded = /^\d{1,3}$/.test(qf) ? ('0000' + qf).slice(-4) : null;
@@ -2365,13 +2390,34 @@ function searchProducts(rawQ){
   return { res: hits.map(function(x){ return x.p; }), toks: hlToks };
 }
 
+function buildProductCardHtml(p, hlToks){
+  var bad = isBadPrice(p);
+  var inCart = getCartItem(p.c);
+  return (
+    '<article class="card' + (bad ? ' flag' : '') + '" data-code="' + esc(p.c) + '">'
+    + '<div class="top">'
+    +   '<span class="code">' + esc(p.c) + '</span>'
+    +   '<h3 class="nm">' + (hlToks && hlToks.length ? hl(p.n, hlToks) : esc(p.n)) + '</h3>'
+    +   (bad ? '<span class="badge-err">راجع السعر</span>' : '')
+    +   '<button class="add-btn' + (inCart ? ' in-cart' : '') + '" data-add="' + esc(p.c) + '" aria-label="إضافة إلى السلة" title="إضافة إلى السلة">'
+    +     (inCart ? ('<span>' + inCart.qty + '</span>') : '')
+    +     '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+    +   '</button>'
+    + '</div>'
+    + '<div class="vals">'
+    +   '<div class="v buy"><span>سعر الشراء</span><b>' + fmt(p.b) + '</b></div>'
+    +   '<div class="v"><span>سعر البيع</span><b>' + fmt(p.s) + '</b></div>'
+    +   '<div class="v' + (p.q <= 5 ? ' low' : '') + '"><span>الكمية</span><b>' + fmt(p.q) + '</b></div>'
+    + '</div></article>'
+  );
+}
+
 function clearAllRevealedTimers(){
   for(var k in revealedTimers){
     clearTimeout(revealedTimers[k]);
     delete revealedTimers[k];
   }
 }
-
 function revealCardPurchase(card){
   if(!card) return;
   var code = card.getAttribute('data-code');
@@ -2383,7 +2429,6 @@ function revealCardPurchase(card){
     delete revealedTimers[code];
   }, AUTO_HIDE_MS);
 }
-
 function hideCardPurchase(card){
   if(!card) return;
   var code = card.getAttribute('data-code');
@@ -2391,70 +2436,62 @@ function hideCardPurchase(card){
   if(revealedTimers[code]){ clearTimeout(revealedTimers[code]); delete revealedTimers[code]; }
 }
 
-function render(){
-  clearAllRevealedTimers();
+/* Main Screen Search Render: Shows ONLY searched product(s); hidden completely when query is empty */
+function renderSearch(){
   var q = $('q').value;
-  var list = $('list');
+  var trimmed = q.trim();
   $('clr').style.display = q ? 'block' : 'none';
 
-  if(!products.length){
-    $('cnt').textContent = '0 منتج';
-    list.innerHTML = '<div class="empty">'
-      + '<h3>لم يتم تحميل مخزون بعد</h3>'
-      + '<p>لحماية خصوصية أسعار الشراء على GitHub، هذه الصفحة لا تحتوي على بيانات مدمجة. اختر ملف النسخة الاحتياطية <b>(.dbz)</b> من برنامج دفتري وسيُحفظ على جهازك فقط.</p>'
-      + '<button class="empty-btn" id="firstUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>اختيار ملف دفتري (.dbz)</button>'
-      + '</div>';
-    var fu = $('firstUpload');
-    if(fu) fu.onclick = pickFile;
+  var area = $('searchArea');
+  var list = $('searchList');
+
+  if(!trimmed || !products.length){
+    area.classList.remove('show');
+    list.innerHTML = '';
     return;
   }
 
-  var r = searchProducts(q);
+  var r = searchProducts(trimmed);
   var total = r.res.length;
-  $('cnt').textContent = q.trim() ? ('النتائج: ' + total) : (total + ' منتجاً');
+  area.classList.add('show');
+  $('srCount').textContent = 'النتائج: ' + total;
 
   if(!total){
-    list.innerHTML = '<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة أقصر أو جزءاً من الباركود.</div>';
+    list.innerHTML = '<div class="sr-empty">لا توجد نتائج مطابقة. جرّب كلمة أقصر أو جزءاً من الباركود.</div>';
     return;
   }
 
-  var limit = showAllResults ? total : Math.min(total, PAGE_LIMIT);
+  var limit = Math.min(total, 60);
   var h = [];
   for(var i = 0; i < limit; i++){
-    var p = r.res[i];
-    var bad = isBadPrice(p);
-    var inCart = getCartItem(p.c);
-    h.push(
-      '<article class="card' + (bad ? ' flag' : '') + '" data-code="' + esc(p.c) + '">'
-      + '<div class="top">'
-      +   '<span class="code">' + esc(p.c) + '</span>'
-      +   '<h3 class="nm">' + hl(p.n, r.toks) + '</h3>'
-      +   (bad ? '<span class="badge-err">راجع السعر</span>' : '')
-      +   '<button class="add-btn' + (inCart ? ' in-cart' : '') + '" data-add="' + esc(p.c) + '" aria-label="إضافة إلى السلة" title="إضافة إلى السلة">'
-      +     (inCart ? ('<span>' + inCart.qty + '</span>') : '')
-      +     '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
-      +   '</button>'
-      + '</div>'
-      + '<div class="vals">'
-      +   '<div class="v buy"><span>سعر الشراء</span><b>' + fmt(p.b) + '</b></div>'
-      +   '<div class="v"><span>سعر البيع</span><b>' + fmt(p.s) + '</b></div>'
-      +   '<div class="v' + (p.q <= 5 ? ' low' : '') + '"><span>الكمية</span><b>' + fmt(p.q) + '</b></div>'
-      + '</div></article>'
-    );
-  }
-  if(limit < total){
-    h.push('<div class="more-wrap"><button class="more-btn" id="showMore">عرض باقي المنتجات (' + (total - limit) + ')</button></div>');
+    h.push(buildProductCardHtml(r.res[i], r.toks));
   }
   list.innerHTML = h.join('');
-  var moreBtn = $('showMore');
-  if(moreBtn){
-    moreBtn.onclick = function(){ showAllResults = true; render(); };
-  }
 }
 
-/* ===================== CARD INTERACTIONS: DOUBLE-TAP (PHONE) & DOUBLE-CLICK (LAPTOP MOUSE) ON PURCHASE BOX ===================== */
-(function bindListInteractions(){
-  var listEl = $('list');
+/* Full Catalog Render (inside Sidebar -> قائمة المنتجات panel only) */
+function renderCatalog(){
+  var list = $('catalogList');
+  $('catalogCnt').textContent = products.length + ' منتج';
+  if(!products.length){
+    list.innerHTML = '<div class="sr-empty" style="grid-column:1/-1;padding:30px 14px">لم يتم تحميل أي منتجات بعد. اختر <b>تحديث من نسخة DBZ</b> من القائمة الجانبية.</div>';
+    return;
+  }
+  var limit = showAllCatalog ? products.length : Math.min(products.length, PAGE_LIMIT);
+  var h = [];
+  for(var i = 0; i < limit; i++){
+    h.push(buildProductCardHtml(products[i], null));
+  }
+  if(limit < products.length){
+    h.push('<div class="more-wrap"><button class="more-btn" id="showMoreCatalog">عرض باقي المنتجات (' + (products.length - limit) + ')</button></div>');
+  }
+  list.innerHTML = h.join('');
+  var mb = $('showMoreCatalog');
+  if(mb) mb.onclick = function(){ showAllCatalog = true; renderCatalog(); };
+}
+
+/* ===================== PRODUCT CARD INTERACTIONS (DOUBLE-TAP PHONE / DOUBLE-CLICK LAPTOP + ADD) ===================== */
+function bindProductList(listEl){
   var touchDown = null;
   var lastTap = null;
   var lastTouchHandledAt = 0;
@@ -2465,30 +2502,19 @@ function render(){
     else revealCardPurchase(card);
   }
 
-  // Phone / Touch: Double-tap on the purchase price box (.v.buy)
   listEl.addEventListener('pointerdown', function(e){
     if(e.pointerType === 'mouse') return;
-    if(e.target.closest('.add-btn') || e.target.closest('.more-btn') || e.target.closest('.empty-btn')) return;
+    if(e.target.closest('.add-btn') || e.target.closest('.more-btn')) return;
     var buyBox = e.target.closest('.v.buy');
-    if(!buyBox){
-      touchDown = null;
-      return;
-    }
+    if(!buyBox){ touchDown = null; return; }
     var card = buyBox.closest('.card');
     if(!card) return;
-    touchDown = {
-      code: card.getAttribute('data-code'),
-      x: e.clientX,
-      y: e.clientY,
-      moved: false
-    };
+    touchDown = { code: card.getAttribute('data-code'), x: e.clientX, y: e.clientY, moved: false };
   });
 
   listEl.addEventListener('pointermove', function(e){
     if(e.pointerType === 'mouse' || !touchDown) return;
-    if(Math.abs(e.clientX - touchDown.x) > 16 || Math.abs(e.clientY - touchDown.y) > 16){
-      touchDown.moved = true;
-    }
+    if(Math.abs(e.clientX - touchDown.x) > 16 || Math.abs(e.clientY - touchDown.y) > 16) touchDown.moved = true;
   });
 
   listEl.addEventListener('pointerup', function(e){
@@ -2518,23 +2544,16 @@ function render(){
     }
   });
 
-  listEl.addEventListener('pointercancel', function(){
-    touchDown = null;
-  });
+  listEl.addEventListener('pointercancel', function(){ touchDown = null; });
 
-  // Laptop / Desktop Mouse: Double-click on the purchase price box (.v.buy)
   listEl.addEventListener('dblclick', function(e){
-    if(e.target.closest('.add-btn') || e.target.closest('.more-btn') || e.target.closest('.empty-btn')) return;
+    if(e.target.closest('.add-btn') || e.target.closest('.more-btn')) return;
     if(Date.now() - lastTouchHandledAt < 650) return;
     var buyBox = e.target.closest('.v.buy');
     if(!buyBox) return;
     var card = buyBox.closest('.card');
     if(!card) return;
     toggleCardPurchase(card);
-  });
-
-  listEl.addEventListener('dragstart', function(e){
-    if(e.target.closest('.v.buy')) e.preventDefault();
   });
 
   listEl.addEventListener('click', function(e){
@@ -2544,25 +2563,76 @@ function render(){
       addToCart(addBtn.getAttribute('data-add'));
     }
   });
-})();
+}
+bindProductList($('searchList'));
+bindProductList($('catalogList'));
 
-/* ===================== CART SHEET INTERACTIONS ===================== */
+/* ===================== SIDEBAR, ABOUT MODAL & CATALOG PANEL ===================== */
+function syncBodyScrollLock(){
+  var anyOpen = $('sidebar').classList.contains('open')
+    || $('catalogOverlay').classList.contains('open')
+    || $('aboutModal').classList.contains('open')
+    || $('pdfNameModal').classList.contains('open');
+  document.body.classList.toggle('overlay-open', anyOpen);
+}
+function openSidebar(){
+  $('sideBackdrop').classList.add('open');
+  $('sidebar').classList.add('open');
+  $('sidebar').setAttribute('aria-hidden', 'false');
+  syncBodyScrollLock();
+}
+function closeSidebar(){
+  $('sideBackdrop').classList.remove('open');
+  $('sidebar').classList.remove('open');
+  $('sidebar').setAttribute('aria-hidden', 'true');
+  syncBodyScrollLock();
+}
+function openAboutModal(){
+  closeSidebar();
+  updateInvoiceCounterUI();
+  $('aboutModal').classList.add('open');
+  syncBodyScrollLock();
+}
+function closeAboutModal(){
+  $('aboutModal').classList.remove('open');
+  syncBodyScrollLock();
+}
+function openCatalogOverlay(){
+  closeSidebar();
+  showAllCatalog = false;
+  renderCatalog();
+  $('catalogOverlay').classList.add('open');
+  $('catalogOverlay').setAttribute('aria-hidden', 'false');
+  syncBodyScrollLock();
+}
+function closeCatalogOverlay(){
+  $('catalogOverlay').classList.remove('open');
+  $('catalogOverlay').setAttribute('aria-hidden', 'true');
+  syncBodyScrollLock();
+}
+
+$('burger').onclick = openSidebar;
+$('sideClose').onclick = closeSidebar;
+$('sideBackdrop').onclick = closeSidebar;
+$('sideUploadBtn').onclick = function(){ closeSidebar(); $('file').click(); };
+$('sideAboutBtn').onclick = openAboutModal;
+$('sideCatalogBtn').onclick = openCatalogOverlay;
+
+$('aboutCloseBtn').onclick = closeAboutModal;
+$('aboutModal').addEventListener('click', function(e){ if(e.target === $('aboutModal')) closeAboutModal(); });
+$('catalogCloseBtn').onclick = closeCatalogOverlay;
+
+/* ===================== CART INTERACTIONS ===================== */
 function clearCartNow(){
   activeInvForCart = null;
   cartState = { items: [], globalDiscount: 0, note: '' };
   saveCart();
   updateInvoiceCounterUI();
   renderCart();
-  render();
+  syncAllAddButtons();
 }
-$('cartBtn').onclick = openCart;
-$('closeCartBtn').onclick = closeCart;
-$('cartBackdrop').onclick = closeCart;
 $('clearCartBtn').onclick = clearCartNow;
-$('waNewSaleBtn').onclick = function(){
-  clearCartNow();
-  closeCart();
-};
+$('waNewSaleBtn').onclick = clearCartNow;
 
 $('cartBody').addEventListener('click', function(e){
   var btn = e.target.closest('button[data-act]');
@@ -2580,7 +2650,7 @@ $('cartBody').addEventListener('click', function(e){
   activeInvForCart = null;
   if(act === 'plus'){
     cartState.items[idx].qty += 1;
-    saveCart(); renderCart(); render();
+    saveCart(); renderCart(); syncAddButtons(code);
   } else if(act === 'minus'){
     if(cartState.items[idx].qty > 1){
       cartState.items[idx].qty -= 1;
@@ -2595,13 +2665,13 @@ $('cartBody').addEventListener('click', function(e){
     var mAfter = computeCartMetrics();
     var maxGlobal = round2(mAfter.grossTotal - mAfter.itemDiscountTotal);
     if(cartState.globalDiscount > maxGlobal) cartState.globalDiscount = Math.max(0, maxGlobal);
-    saveCart(); renderCart(); render();
+    saveCart(); renderCart(); syncAddButtons(code);
   } else if(act === 'del'){
     cartState.items.splice(idx, 1);
     var mDel = computeCartMetrics();
     var maxGDel = round2(mDel.grossTotal - mDel.itemDiscountTotal);
     if(cartState.globalDiscount > maxGDel) cartState.globalDiscount = Math.max(0, maxGDel);
-    saveCart(); renderCart(); render();
+    saveCart(); renderCart(); syncAddButtons(code);
   }
 });
 
@@ -2627,19 +2697,23 @@ $('cartBody').addEventListener('input', function(e){
 
 /* ===================== GENERAL EVENTS & INIT ===================== */
 $('q').addEventListener('input', function(){
-  showAllResults = false;
   clearTimeout(renderTimer);
-  renderTimer = setTimeout(render, 45);
+  renderTimer = setTimeout(renderSearch, 40);
 });
-$('clr').onclick = function(){ $('q').value = ''; showAllResults = false; render(); $('q').focus(); };
-function pickFile(){ $('drawer').classList.remove('open'); $('file').click(); }
-['upd1','upd2','upd3'].forEach(function(id){ $(id).onclick = pickFile; });
-$('burger').onclick = function(){ $('drawer').classList.toggle('open'); };
-Array.prototype.forEach.call(document.querySelectorAll('.dl'), function(a){
-  a.onclick = function(){ $('drawer').classList.remove('open'); };
-});
+function clearSearchInput(){
+  $('q').value = '';
+  renderSearch();
+  $('q').focus();
+}
+$('clr').onclick = clearSearchInput;
+$('srClearBtn').onclick = clearSearchInput;
+$('statusClose').onclick = function(){ setStatus('', ''); };
+$('firstUpload').onclick = function(){ $('file').click(); };
 $('home').onclick = function(e){
-  e.preventDefault(); $('q').value = ''; showAllResults = false; render(); window.scrollTo(0, 0);
+  e.preventDefault();
+  $('q').value = '';
+  renderSearch();
+  window.scrollTo(0, 0);
 };
 
 $('file').addEventListener('change', async function(e){
@@ -2661,14 +2735,17 @@ $('file').addEventListener('change', async function(e){
       + (parsed.skipped ? (' — تم تجاوز ' + parsed.skipped + ' سجلاً ناقصاً') : '')
       + (saved ? ' (محفوظ محلياً على هذا الجهاز).' : ' — تنبيه: المتصفح منع الحفظ الدائم بعد إغلاق الصفحة.');
     setStatus('ok', note);
-    showAllResults = false;
-    render();
+    renderSearch();
+    renderCart();
+    if($('catalogOverlay').classList.contains('open')) renderCatalog();
   } catch(err){
     setStatus('err', (err && err.message) ? err.message : 'تعذّر قراءة ملف النسخة الاحتياطية.');
   } finally {
     input.value = '';
   }
 });
+
+$('resetInvBtn').onclick = resetInvoiceCounter;
 
 $('reset').onclick = async function(){
   if(!confirm('هل تريد مسح قائمة المنتجات المحفوظة من هذا الجهاز؟')) return;
@@ -2677,28 +2754,11 @@ $('reset').onclick = async function(){
   cartState = { items: [], globalDiscount: 0, note: '' };
   saveCart();
   setData([], '', '');
+  closeAboutModal();
   setStatus('info', 'تم مسح البيانات المحلية من هذا الجهاز.');
-  render();
+  renderSearch();
+  renderCart();
 };
-
-window.addEventListener('scroll', function(){
-  $('top').style.display = window.scrollY > 600 ? 'grid' : 'none';
-});
-$('top').onclick = function(){ window.scrollTo(0, 0); };
-
-async function init(){
-  var st = await storageLoad();
-  if(st && st.rows && st.rows.length){
-    setData(st.rows, st.ts || '', st.fileName || '');
-  } else {
-    setData([], '', '');
-  }
-  updateInvoiceCounterUI();
-  render();
-  preloadPdfFonts().catch(function(){});
-}
-$('resetInvBtn').onclick = resetInvoiceCounter;
-$('resetInvDrawer').onclick = resetInvoiceCounter;
 
 $('pdfNameInput').addEventListener('input', updatePdfNamePreview);
 $('pdfNameInput').addEventListener('keydown', function(e){
@@ -2710,11 +2770,27 @@ $('cancelPdfDlBtn').onclick = closePdfNameModal;
 $('pdfNameModal').addEventListener('click', function(e){
   if(e.target === $('pdfNameModal')) closePdfNameModal();
 });
+
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Escape') return;
   if($('pdfNameModal').classList.contains('open')) closePdfNameModal();
-  else if($('cartSheet').classList.contains('open')) closeCart();
+  else if($('aboutModal').classList.contains('open')) closeAboutModal();
+  else if($('catalogOverlay').classList.contains('open')) closeCatalogOverlay();
+  else if($('sidebar').classList.contains('open')) closeSidebar();
 });
+
+async function init(){
+  var st = await storageLoad();
+  if(st && st.rows && st.rows.length){
+    setData(st.rows, st.ts || '', st.fileName || '');
+  } else {
+    setData([], '', '');
+  }
+  updateInvoiceCounterUI();
+  renderSearch();
+  renderCart();
+  preloadPdfFonts().catch(function(){});
+}
 
 init();
 </script>
