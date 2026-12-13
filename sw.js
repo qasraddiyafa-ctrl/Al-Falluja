@@ -1,5 +1,5 @@
-const CACHE = 'product-search-dbz-v4.6';
-const PRECACHE = ['./font-regular.ttf', './font-bold.ttf', './manifest.json'];
+const CACHE = 'qasr-aldiyafa-dbz-v4.7';
+const PRECACHE = ['./font-regular.ttf', './font-bold.ttf', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Strict network-first (store has Wi-Fi); only fall back to index.html on page navigations
+// Strict network-first; only fall back to index.html on page navigations
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);

@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "بحث المنتجات",
-  "short_name": "المنتجات",
-  "description": "أداة بحث محلية في أسعار وكميات المنتجات من نسخ دفتري الاحتياطية",
+  "name": "قصر الضيافة",
+  "short_name": "قصر الضيافة",
+  "description": "قصر الضيافة — نظام البحث السريع وإصدار فواتير دفتري",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#f1f6fb",
+  "background_color": "#ffffff",
   "theme_color": "#1767b3",
   "icons": [
     {

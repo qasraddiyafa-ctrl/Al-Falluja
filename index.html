@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1767b3">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قصر الضيافة">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="Khaled">
@@ -14,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<title>بحث المنتجات</title>
+<title>قصر الضيافة</title>
 <style>
 :root{
   --bg:#f1f6fb;--card:#ffffff;--tx:#13202e;--mut:#5f7186;--bd:#dce6f0;
@@ -46,7 +47,7 @@
   --sh:none;--nav:#121b22
 }
 
-/* Feature 1: All text & numbers across the site are non-selectable and non-copyable */
+/* All text & numbers non-selectable/non-copyable except inputs */
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
@@ -77,12 +78,13 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .nav-end{display:flex;align-items:center;gap:6px;flex:none}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15.5px;color:var(--tx);text-decoration:none;white-space:nowrap}
 @media(min-width:640px){.brand{font-size:17px;gap:9px}}
-.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--logo));color:#fff;display:grid;place-items:center;flex:none}
-.logo svg{width:17px;height:17px}
-@media(min-width:640px){.logo{width:34px;height:34px;border-radius:10px}.logo svg{width:19px;height:19px}}
-.iconbtn{border:1px solid var(--bd);background:var(--card);color:var(--tx);width:35px;height:35px;border-radius:9px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.brand-logo-img{width:30px;height:30px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--bd);flex:none}
+@media(min-width:640px){.brand-logo-img{width:34px;height:34px;border-radius:9px}}
+.iconbtn{border:1px solid var(--bd);background:var(--card);color:var(--tx);width:35px;height:35px;border-radius:9px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;position:relative}
 @media(min-width:640px){.iconbtn{width:38px;height:38px;border-radius:10px}}
 .iconbtn:hover{border-color:var(--pri);color:var(--pri)}
+.burger-dot{position:absolute;top:-3px;left:-3px;width:9px;height:9px;border-radius:50%;background:var(--buy);border:2px solid var(--nav);display:none}
+.burger-dot.show{display:block}
 
 /* 3-Bar Sidebar Drawer */
 .side-backdrop{position:fixed;inset:0;z-index:60;background:rgba(7,18,30,.52);opacity:0;pointer-events:none;transition:opacity .2s ease}
@@ -103,15 +105,16 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .side-item:hover,.side-item.active{border-color:var(--pri);background:var(--pri3);color:var(--pri2)}
 .side-item.primary{background:var(--pri);border-color:var(--pri);color:#fff}
 .side-item.primary:hover{background:var(--pri2);color:#fff}
-.side-item-meta{margin-right:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.side-item-meta{margin-right:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.side-item-meta.has-held{background:var(--buybg);color:var(--buy);border:1px solid var(--buybd)}
 .side-foot{padding:11px 14px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);direction:ltr}
 .ver-pill{display:inline-flex;align-items:center;background:var(--pri3);color:var(--pri2);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
 
-/* Page Views (Home / Catalog / About — each opens as a complete standalone page!) */
+/* Page Views (Home / Catalog / Held Invoices / About) */
 .page-view{display:none}
 .page-view.active{display:block}
 
-/* Main POS Layout: Single-column compact on Phone/Tablet, 2-Column Split on Laptop (>=1024px) */
+/* Main POS Layout */
 .pos-grid{padding-top:9px;display:flex;flex-direction:column;gap:9px}
 @media(min-width:1024px){
   .pos-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start;padding-top:14px}
@@ -119,12 +122,14 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 }
 .pos-search-col{display:flex;flex-direction:column;gap:8px}
 
-/* Search Bar */
+/* Search Bar + Enter Hint */
 .sw{position:relative;background:var(--card);border-radius:12px;box-shadow:var(--sh);display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--bd)}
 .sw:focus-within{border-color:var(--pri)}
 .sw svg{width:18px;height:18px;color:var(--pri)}
 #q{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:15px;padding:8px 8px}
 @media(min-width:640px){#q{font-size:16px;padding:10px 10px}}
+.enter-badge{flex:none;font-size:10.5px;font-weight:700;color:var(--mut);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;margin-left:5px;white-space:nowrap}
+@media(max-width:380px){.enter-badge{display:none}}
 #clr{border:0;background:var(--bd);color:var(--tx);width:26px;height:26px;border-radius:50%;font-size:13px;display:none;cursor:pointer;flex:none}
 
 /* Dismissible Status Banner */
@@ -143,7 +148,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .empty-btn{font:inherit;font-weight:700;font-size:13.5px;background:var(--pri);color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .empty-btn:hover{background:var(--pri2)}
 
-/* Search Results Area (Hidden when search box is empty; shows ONLY searched product(s)) */
+/* Search Results Area */
 .search-results{display:none;flex-direction:column;gap:5px}
 .search-results.show{display:flex}
 .sr-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
@@ -155,7 +160,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 @media(min-width:1024px){.sr-list{max-height:calc(100dvh - 140px)}}
 .sr-empty{text-align:center;color:var(--mut);padding:14px 10px;background:var(--card);border:1px dashed var(--bd);border-radius:12px;font-size:13px}
 
-/* Product Card — Purchase Price ALWAYS visible in warm yellow/amber box! */
+/* Product Card */
 .card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:9px 10px;box-shadow:var(--sh);contain:content}
 .card.flag{border-color:var(--errbd)}
 .top{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px}
@@ -176,7 +181,6 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 @media(min-width:640px){.v b{font-size:17px}}
 .v.low b{color:var(--err)}
 
-/* Always-visible Purchase Price box in warm amber/yellow */
 .v.buy{background:var(--buybg);border-color:var(--buybd)}
 .v.buy span{color:var(--buy);font-weight:700}
 .v.buy b{color:var(--buy);font-size:16.5px}
@@ -185,12 +189,16 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 
 /* Permanently Open Inline Cart Panel */
 .cart-panel{background:var(--card);border:1.5px solid var(--bd);border-radius:15px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
-.cart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--bd);background:var(--card)}
-.cart-title{display:flex;align-items:center;gap:6px;margin:0;font-size:14.5px;font-weight:800;flex-wrap:wrap}
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 11px;border-bottom:1px solid var(--bd);background:var(--card)}
+.cart-title{display:flex;align-items:center;gap:6px;margin:0;font-size:14.5px;font-weight:800;flex-wrap:wrap;min-width:0}
 .cart-title svg{width:18px;height:18px;color:var(--pri)}
 .cnt-pill{background:var(--pri3);color:var(--pri2);font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700}
 .inv-pill{background:var(--bg);color:var(--mut);border:1px solid var(--bd);font-size:11px;padding:2px 7px;border-radius:999px;font-weight:700;direction:ltr}
-.btn-clear-cart{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--errbd);background:var(--errbg);color:var(--err);border-radius:999px;padding:3px 10px;cursor:pointer}
+.quick-add-flash{font-size:11px;font-weight:800;background:var(--okbg);color:var(--ok);border:1px solid var(--okbd);padding:1px 8px;border-radius:999px;display:none}
+.quick-add-flash.show{display:inline-flex}
+.cart-head-btns{display:flex;align-items:center;gap:5px;flex:none}
+.btn-hold-cart{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--buybd);background:var(--buybg);color:var(--buy);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.btn-clear-cart{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--errbd);background:var(--errbg);color:var(--err);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 
 .wa-sent-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--okbg);color:var(--ok);border-bottom:1px solid var(--okbd);font-size:12px;font-weight:700}
 .wa-sent-bar.show{display:flex}
@@ -201,7 +209,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .cart-body{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .cart-empty{text-align:center;color:var(--mut);padding:20px 10px;font-size:13px;line-height:1.65}
 
-/* Compact, Well-Proportioned Cart Item Card */
+/* Compact Cart Item Card */
 .c-item{background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:7px 9px;contain:content}
 .c-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
 .c-code{flex:none;background:var(--pri3);color:var(--pri2);font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;direction:ltr;line-height:1.45}
@@ -238,20 +246,45 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .g-disc-input{width:96px;height:29px;padding:0 6px;border-radius:7px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:13.5px;font-weight:700;direction:ltr;text-align:center;outline:none}
 .g-disc-input:focus{border-color:var(--pri)}
 
-.sum-rows{display:flex;flex-direction:column;gap:3px;margin-bottom:7px}
+.sum-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:7px}
 .sum-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut)}
 .sum-row b{color:var(--tx);direction:ltr;font-size:13.5px}
 .sum-row.disc b{color:var(--err)}
-.sum-row.net{font-size:14.5px;font-weight:800;color:var(--tx);padding-top:4px;border-top:1px dashed var(--bd)}
-.sum-row.net b{font-size:17.5px;color:var(--pri)}
+.sum-row.net{font-size:14px;font-weight:800;color:var(--tx);padding-top:5px;border-top:1px dashed var(--bd);gap:8px}
+.agreed-net-wrap{display:inline-flex;align-items:center;gap:5px}
+.agreed-net-hint{font-size:10.5px;font-weight:600;color:var(--mut)}
+.agreed-net-input{width:116px;height:33px;padding:0 8px;border-radius:9px;border:2px solid var(--pri);background:var(--pri3);color:var(--pri2);font:inherit;font-size:16.5px;font-weight:800;direction:ltr;text-align:center;outline:none}
+.agreed-net-input:focus{background:var(--card);box-shadow:0 0 0 3px rgba(26,116,196,.18)}
 
-.profit-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:7px;background:var(--okbg);border:1px solid var(--okbd);color:var(--ok);font-size:12.5px;font-weight:700}
+.profit-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:8px;background:var(--okbg);border:1px solid var(--okbd);color:var(--ok);font-size:12.5px;font-weight:700}
 .profit-box.zero{background:var(--buybg);border-color:var(--buybd);color:var(--buy)}
 .profit-box.loss{background:var(--errbg);border-color:var(--errbd);color:var(--err)}
 .profit-box .p-main{font-size:14px;font-weight:800}
 .profit-box .p-cost{font-size:11.5px;opacity:.9;font-weight:600}
-.profit-warn{font-size:11px;color:var(--buy);margin:-3px 0 7px;display:none}
+.profit-warn{font-size:11px;color:var(--buy);margin:-4px 0 7px;display:none}
 .profit-warn.show{display:block}
+
+/* 4 One-Tap Payment Method Boxes (كاش · بنكيلي · السداد · مصرفي) */
+.pay-section{margin-bottom:8px}
+.pay-lbl{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.pay-lbl b{color:var(--pri2)}
+.pay-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pay-btn{
+  min-height:36px;padding:5px 4px;border-radius:9px;
+  border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);
+  font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  transition:background .14s ease,color .14s ease,border-color .14s ease,transform .1s ease
+}
+.pay-btn:active{transform:scale(.96)}
+.pay-btn.active{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(26,116,196,.28)}
+.pay-btn.active::before{content:'✓';font-size:11.5px;font-weight:800}
+
+/* Quick Note Chips + Optional Note Box */
+.qnotes-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.qnote-chip{font:inherit;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--mut);cursor:pointer;transition:background .12s ease,color .12s ease,border-color .12s ease}
+.qnote-chip:hover{border-color:var(--pri);color:var(--pri)}
+.qnote-chip.active{background:var(--pri3);border-color:var(--pri);color:var(--pri2)}
 
 .note-input{width:100%;height:32px;padding:0 9px;margin-bottom:8px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12px;outline:none}
 .note-input:focus{border-color:var(--pri);background:var(--card)}
@@ -265,7 +298,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .btn-dl-pdf:hover{border-color:var(--pri);color:var(--pri)}
 .btn-dl-pdf svg{width:16px;height:16px}
 
-/* Full-Page Sub-Views (قائمة المنتجات & حول الصفحة) */
+/* Full-Page Sub-Views (قائمة المنتجات & الفواتير المعلّقة & حول الصفحة) */
 .subpage-bar{background:var(--card);border-bottom:1px solid var(--bd);padding:10px 0;margin-bottom:12px}
 .subpage-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .subpage-title{display:flex;align-items:center;gap:8px;min-width:0}
@@ -281,8 +314,30 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 .more-wrap{grid-column:1/-1;text-align:center;padding:8px 0}
 .more-btn{font:inherit;font-size:13px;font-weight:700;background:var(--card);color:var(--pri2);border:1px solid var(--pri);border-radius:999px;padding:9px 22px;cursor:pointer}
 
+/* Held Invoices Full-Page List */
+.held-grid{display:grid;grid-template-columns:1fr;gap:9px;max-width:740px;margin:0 auto}
+@media(min-width:640px){.held-grid{grid-template-columns:1fr 1fr}}
+.held-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
+.held-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.held-title{font-weight:800;font-size:14.5px;color:var(--tx)}
+.held-time{font-size:11.5px;font-weight:700;color:var(--mut);direction:ltr}
+.held-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.held-pay-tag{font-size:11px;font-weight:700;background:var(--pri3);color:var(--pri2);padding:2px 8px;border-radius:999px}
+.held-note-tag{font-size:11px;font-weight:600;background:var(--bg);color:var(--mut);border:1px solid var(--bd);padding:2px 8px;border-radius:999px}
+.held-items-preview{font-size:12px;color:var(--mut);line-height:1.5;background:var(--bg);border-radius:9px;padding:6px 9px}
+.held-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px dashed var(--bd)}
+.held-total{font-size:15.5px;font-weight:800;color:var(--pri);direction:ltr}
+.held-btns{display:flex;gap:6px}
+.held-resume-btn{font:inherit;font-size:12.5px;font-weight:800;border:0;background:var(--pri);color:#fff;border-radius:9px;padding:6px 12px;cursor:pointer}
+.held-resume-btn:hover{background:var(--pri2)}
+.held-del-btn{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--errbd);background:var(--errbg);color:var(--err);border-radius:9px;padding:6px 10px;cursor:pointer}
+
 /* About Full-Page Card */
 .about-page-box{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 16px;box-shadow:var(--sh)}
+.about-brand-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.about-brand-head img{width:52px;height:52px;border-radius:13px;border:1px solid var(--bd);background:#fff;object-fit:contain;flex:none}
+.about-brand-head h3{margin:0 0 2px;font-size:17px;font-weight:800;color:var(--tx)}
+.about-brand-head span{font-size:12.5px;color:var(--mut)}
 .about-page-box p{margin:0 0 14px;font-size:13.5px;color:var(--mut);line-height:1.7}
 .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .about-stat{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
@@ -324,8 +379,11 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 <nav>
  <div class="wrap">
   <div class="nav-start">
-   <button class="iconbtn" id="burger" aria-label="القائمة الجانبية" title="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-   <a class="brand" href="#" id="home"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>بحث المنتجات</a>
+   <button class="iconbtn" id="burger" aria-label="القائمة الجانبية" title="القائمة">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <span class="burger-dot" id="burgerHeldDot"></span>
+   </button>
+   <a class="brand" href="#" id="home"><img class="brand-logo-img" src="./icon-192.png" alt="قصر الضيافة"><span>قصر الضيافة</span></a>
   </div>
   <div class="nav-end">
    <button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر" title="تبديل الوضع الليلي والنهاري"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
@@ -333,11 +391,11 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
  </div>
 </nav>
 
-<!-- 3-Bar Sidebar Drawer (Order: 1. تحديث النسخة, 2. قائمة المنتجات, 3. حول الصفحة) -->
+<!-- 3-Bar Sidebar Drawer -->
 <div class="side-backdrop" id="sideBackdrop"></div>
 <aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية" aria-hidden="true">
  <div class="side-head">
-  <span class="side-head-title"><span class="logo" style="width:28px;height:28px;border-radius:8px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>القائمة</span>
+  <span class="side-head-title"><img class="brand-logo-img" style="width:28px;height:28px;border-radius:7px" src="./icon-192.png" alt="">قصر الضيافة</span>
   <button class="side-close" id="sideClose" aria-label="إغلاق">✕</button>
  </div>
  <div class="side-nav">
@@ -350,6 +408,11 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
    <span>قائمة المنتجات</span>
    <span class="side-item-meta" id="sideCountBadge">0</span>
   </button>
+  <button class="side-item" id="sideHeldBtn">
+   <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+   <span>الفواتير المعلّقة</span>
+   <span class="side-item-meta" id="sideHeldBadge">0</span>
+  </button>
   <button class="side-item" id="sideAboutBtn">
    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
    <span>حول الصفحة</span>
@@ -357,7 +420,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
  </div>
  <div class="side-foot">
   <span>Developed by Khaled</span>
-  <span class="ver-pill">Version 4.6</span>
+  <span class="ver-pill">Version 4.7</span>
  </div>
 </aside>
 
@@ -365,11 +428,12 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 <main id="viewHome" class="page-view active">
  <div class="wrap pos-grid">
 
-  <!-- Right Column (or Top on Mobile): Search + Searched Product -->
+  <!-- Search + Searched Product -->
   <div class="pos-search-col">
    <div class="sw">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الباركود…">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الباركود ثم اضغط Enter…">
+    <span class="enter-badge" dir="ltr">Enter ↵</span>
     <button id="clr" aria-label="مسح">✕</button>
    </div>
 
@@ -393,7 +457,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
    </section>
   </div>
 
-  <!-- Left Column (or Directly Below Search on Mobile): Permanently Open Cart -->
+  <!-- Permanently Open Cart -->
   <section class="cart-panel" id="cartPanel" aria-label="سلة الفاتورة">
    <div class="cart-head">
     <h2 class="cart-title">
@@ -401,8 +465,12 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
      <span>سلة الفاتورة</span>
      <span class="cnt-pill" id="sheetCount">0 صنف</span>
      <span class="inv-pill" id="sheetInvNum">#1</span>
+     <span class="quick-add-flash" id="quickAddFlash"></span>
     </h2>
-    <button class="btn-clear-cart" id="clearCartBtn" style="display:none">إفراغ</button>
+    <div class="cart-head-btns">
+     <button class="btn-hold-cart" id="holdCartBtn" style="display:none" title="تعليق الفاتورة لخدمة زبون آخر">تعليق</button>
+     <button class="btn-clear-cart" id="clearCartBtn" style="display:none">إفراغ</button>
+    </div>
    </div>
    <div class="wa-sent-bar" id="waSentBar">
     <span id="waSentMsg">تم تجهيز فاتورة PDF</span>
@@ -441,7 +509,23 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
  </div>
 </section>
 
-<!-- ==================== VIEW 3: FULL-PAGE ABOUT ==================== -->
+<!-- ==================== VIEW 3: FULL-PAGE HELD INVOICES ==================== -->
+<section id="viewHeld" class="page-view" aria-label="الفواتير المعلّقة">
+ <div class="subpage-bar">
+  <div class="wrap subpage-bar-inner">
+   <div class="subpage-title">
+    <h2>الفواتير المعلّقة</h2>
+    <span class="cnt-pill" id="heldPageCnt">0</span>
+   </div>
+   <button class="back-home-btn" id="heldBackBtn">العودة للسلة ←</button>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="held-grid" id="heldList"></div>
+ </div>
+</section>
+
+<!-- ==================== VIEW 4: FULL-PAGE ABOUT ==================== -->
 <section id="viewAbout" class="page-view" aria-label="حول الصفحة">
  <div class="subpage-bar">
   <div class="wrap subpage-bar-inner">
@@ -453,6 +537,13 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
  </div>
  <div class="wrap">
   <div class="about-page-box">
+   <div class="about-brand-head">
+    <img src="./icon-512.png" alt="قصر الضيافة">
+    <div>
+     <h3>قصر الضيافة</h3>
+     <span>نظام البحث السريع وإصدار فواتير دفتري</span>
+    </div>
+   </div>
    <p>أداة بحث محلية سريعة في أسعار الشراء والبيع والكميات وإصدار فواتير PDF متّجهة للأرشفة والإدخال في برنامج دفتري. تقبل ملفات النسخة الاحتياطية لبرنامج دفتري بصيغة (<b>.dbz</b>) فقط، وتحفظ بياناتك على جهازك وحده دون إرسالها إلى أي خادم.</p>
    <div class="about-stats">
     <div class="about-stat"><b id="s1">0</b><span>منتج في القائمة</span></div>
@@ -461,7 +552,7 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
    <div class="about-meta-line" id="meta">لم يتم تحميل أي نسخة احتياطية على هذا الجهاز بعد.</div>
    <div class="about-credit">
     <span class="about-dev"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</span>
-    <span class="about-ver">Version 4.6</span>
+    <span class="about-ver">Version 4.7</span>
    </div>
    <div class="about-actions">
     <button class="about-btn" id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
@@ -494,14 +585,17 @@ mark{background:#fde68a;color:#000;border-radius:3px;padding:0 1px}
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 4.6";
+var APP_VERSION = "Version 4.7";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var CART_KEY = "pp_cart_v2";
+var HELD_KEY = "pp_held_v1";
 var INV_SEQ_KEY = "pp_inv_seq_v2";
 var IDB_NAME = "ProductSearchDB";
 var IDB_STORE = "kv";
 var CATALOG_BATCH = 120;
+var PAY_METHODS = ['كاش', 'بنكيلي', 'السداد', 'مصرفي'];
+var QUICK_NOTES = ['زبون محل', 'توصيل', 'دين / آجل', 'عربون'];
 
 var products = [];
 var productMap = Object.create(null);
@@ -512,13 +606,15 @@ var catalogRenderedCount = 0;
 var catalogFilteredList = [];
 var renderTimer = null;
 var catTimer = null;
+var flashTimer = null;
 var cachedBrotli = null;
-var cartState = { items: [], globalDiscount: 0, note: '' };
+var cartState = { items: [], globalDiscount: 0, paymentMethod: '', note: '' };
+var heldInvoices = [];
 var activeInvForCart = null;
 
 function $(id){ return document.getElementById(id); }
 
-/* ===================== FEATURE 1: STRICT COPY / SELECTION BLOCK ON NON-INPUTS ===================== */
+/* ===================== STRICT COPY / SELECTION BLOCK ON NON-INPUTS ===================== */
 document.addEventListener('selectstart', function(e){
   var tag = e.target && e.target.tagName;
   if(tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
@@ -1757,7 +1853,9 @@ function renderInvoicePdfFile(m, inv, customFileName){
       y = 96;
       pdf.fillRect(M, y, TW, 24, C_SOFT);
       pdf.strokeRect(M, y, TW, 24, C_BORDER, 0.7);
-      pdf.text('عدد الأصناف: ' + m.lines.length + '   |   إجمالي القطع: ' + m.totalUnits, pdf.W - M - 9, y + 12, 9, C_TEXT, true, 'right', 'rtl');
+      var payStr = (cartState.paymentMethod || '').trim();
+      var metaLineTxt = 'عدد الأصناف: ' + m.lines.length + '   |   إجمالي القطع: ' + m.totalUnits + (payStr ? ('   |   طريقة الدفع: ' + payStr) : '');
+      pdf.text(metaLineTxt, pdf.W - M - 9, y + 12, 9, C_TEXT, true, 'right', 'rtl');
       pdf.text('Product Search · ' + APP_VERSION, M + 9, y + 12, 8.2, C_MUTED, true, 'left', 'ltr');
       y += 33;
     } else {
@@ -1834,8 +1932,13 @@ function renderInvoicePdfFile(m, inv, customFileName){
 
   var topContentH = Math.max(42, rowsSummary.length * 21 + 10);
   var rightInnerH = topContentH + 36;
-  var noteText = (cartState.note || '').trim();
-  var noteLines = noteText ? pdf.wrap('ملاحظة: ' + noteText, TW - 18, 9, true, 'rtl', 3) : [];
+  var payMethodPdf = (cartState.paymentMethod || '').trim();
+  var noteRawPdf = (cartState.note || '').trim();
+  var combinedNotePdf = '';
+  if(payMethodPdf && noteRawPdf) combinedNotePdf = 'طريقة الدفع: ' + payMethodPdf + '   |   ملاحظة: ' + noteRawPdf;
+  else if(payMethodPdf) combinedNotePdf = 'طريقة الدفع: ' + payMethodPdf;
+  else if(noteRawPdf) combinedNotePdf = 'ملاحظة: ' + noteRawPdf;
+  var noteLines = combinedNotePdf ? pdf.wrap(combinedNotePdf, TW - 18, 9, true, 'rtl', 3) : [];
   var noteBoxH = noteLines.length ? (12 + noteLines.length * 13) : 0;
   var summaryTotalH = rightInnerH + (noteBoxH ? (noteBoxH + 10) : 0);
 
@@ -1920,6 +2023,8 @@ function downloadBlobFile(file){
 
 
 
+
+
 /* ===================== STATUS HELPER ===================== */
 function setStatus(type, text){
   var wrap = $('statusWrap');
@@ -1941,13 +2046,17 @@ function switchView(viewName, skipHistory){
 
   $('viewHome').classList.toggle('active', viewName === 'home');
   $('viewCatalog').classList.toggle('active', viewName === 'catalog');
+  $('viewHeld').classList.toggle('active', viewName === 'held');
   $('viewAbout').classList.toggle('active', viewName === 'about');
 
   $('sideCatalogBtn').classList.toggle('active', viewName === 'catalog');
+  $('sideHeldBtn').classList.toggle('active', viewName === 'held');
   $('sideAboutBtn').classList.toggle('active', viewName === 'about');
 
   if(viewName === 'catalog'){
     renderCatalog(true);
+  } else if(viewName === 'held'){
+    renderHeldPage();
   } else if(viewName === 'about'){
     updateInvoiceCounterUI();
   }
@@ -1964,9 +2073,154 @@ function switchView(viewName, skipHistory){
 
 window.addEventListener('popstate', function(){
   var h = (location.hash || '').replace('#', '');
-  if(h === 'catalog' || h === 'about') switchView(h, true);
+  if(h === 'catalog' || h === 'held' || h === 'about') switchView(h, true);
   else switchView('home', true);
 });
+
+/* ===================== HELD INVOICES (STORED IN SIDEBAR ONLY) ===================== */
+function loadHeldInvoices(){
+  try {
+    var arr = JSON.parse(localStorage.getItem(HELD_KEY) || '[]');
+    heldInvoices = Array.isArray(arr) ? arr : [];
+  } catch(_){
+    heldInvoices = [];
+  }
+  updateHeldBadges();
+}
+function saveHeldInvoices(){
+  try { localStorage.setItem(HELD_KEY, JSON.stringify(heldInvoices)); } catch(_){}
+  updateHeldBadges();
+}
+function updateHeldBadges(){
+  var cnt = heldInvoices.length;
+  var sb = $('sideHeldBadge');
+  if(sb){
+    sb.textContent = String(cnt);
+    sb.classList.toggle('has-held', cnt > 0);
+  }
+  var dot = $('burgerHeldDot');
+  if(dot) dot.classList.toggle('show', cnt > 0);
+  var pc = $('heldPageCnt');
+  if(pc) pc.textContent = String(cnt);
+}
+function createHeldRecordFromCurrentCart(customLabel){
+  var m = computeCartMetrics();
+  var now = new Date();
+  var timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  var idxNum = heldInvoices.length + 1;
+  var namesPreview = m.lines.slice(0, 3).map(function(ln){
+    return ln.p.n + (ln.item.qty > 1 ? (' ×' + ln.item.qty) : '');
+  }).join(' ، ');
+  if(m.lines.length > 3) namesPreview += ' (+' + (m.lines.length - 3) + ')';
+
+  return {
+    id: 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    label: customLabel || ('فاتورة معلّقة #' + idxNum),
+    items: cartState.items.map(function(it){
+      return { c: it.c, qty: it.qty, discount: it.discount };
+    }),
+    globalDiscount: cartState.globalDiscount,
+    paymentMethod: cartState.paymentMethod || '',
+    note: cartState.note || '',
+    netTotal: m.netTotal,
+    totalUnits: m.totalUnits,
+    itemCount: m.lines.length,
+    preview: namesPreview,
+    heldAt: timeStr
+  };
+}
+function holdCurrentInvoice(){
+  if(!cartState.items.length) return;
+  var rec = createHeldRecordFromCurrentCart();
+  heldInvoices.unshift(rec);
+  saveHeldInvoices();
+
+  activeInvForCart = null;
+  cartState = { items: [], globalDiscount: 0, paymentMethod: '', note: '' };
+  saveCart();
+  updateInvoiceCounterUI();
+  renderCart();
+  syncAllAddButtons();
+  setStatus('info', 'تم تعليق الفاتورة (' + fmt(rec.netTotal) + ') — تجدها في القائمة الجانبية (☰) ← الفواتير المعلّقة.');
+}
+function resumeHeldInvoice(heldId){
+  var idx = -1;
+  for(var i = 0; i < heldInvoices.length; i++){
+    if(heldInvoices[i].id === heldId){ idx = i; break; }
+  }
+  if(idx < 0) return;
+  var target = heldInvoices[idx];
+  heldInvoices.splice(idx, 1);
+
+  // If active cart already has items, automatically hold it so nothing is lost
+  if(cartState.items.length > 0){
+    var swapped = createHeldRecordFromCurrentCart();
+    heldInvoices.unshift(swapped);
+  }
+  saveHeldInvoices();
+
+  activeInvForCart = null;
+  cartState = {
+    items: (target.items || []).filter(function(it){
+      return it && it.c && productMap[it.c] && Number(it.qty) > 0;
+    }).map(function(it){
+      return {
+        c: String(it.c),
+        qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
+        discount: Math.max(0, round2(it.discount))
+      };
+    }),
+    globalDiscount: Math.max(0, round2(target.globalDiscount)),
+    paymentMethod: PAY_METHODS.indexOf(target.paymentMethod) >= 0 ? target.paymentMethod : '',
+    note: typeof target.note === 'string' ? target.note : ''
+  };
+  saveCart();
+  updateInvoiceCounterUI();
+  renderCart();
+  syncAllAddButtons();
+  switchView('home');
+  setStatus('ok', 'تم استرجاع الفاتورة المعلّقة إلى السلة بنجاح.');
+}
+function deleteHeldInvoice(heldId){
+  if(!confirm('هل تريد حذف هذه الفاتورة المعلّقة؟')) return;
+  heldInvoices = heldInvoices.filter(function(h){ return h.id !== heldId; });
+  saveHeldInvoices();
+  renderHeldPage();
+}
+function renderHeldPage(){
+  var grid = $('heldList');
+  updateHeldBadges();
+  if(!heldInvoices.length){
+    grid.innerHTML = '<div class="sr-empty" style="grid-column:1/-1;padding:28px 14px">لا توجد فواتير معلّقة حالياً.<br>يمكنك تعليق أي فاتورة من زر <b>«تعليق»</b> أعلى السلة لخدمة زبون مستعجل ثم العودة إليها هنا.</div>';
+    return;
+  }
+  var h = [];
+  for(var i = 0; i < heldInvoices.length; i++){
+    var inv = heldInvoices[i];
+    h.push(
+      '<article class="held-card" data-hid="' + esc(inv.id) + '">'
+      + '<div class="held-top">'
+      +   '<span class="held-title">' + esc(inv.label) + '</span>'
+      +   '<span class="held-time">' + esc(inv.heldAt || '') + '</span>'
+      + '</div>'
+      + '<div class="held-badges">'
+      +   '<span class="cnt-pill">' + inv.itemCount + ' صنف · ' + inv.totalUnits + ' قطعة</span>'
+      +   (inv.paymentMethod ? ('<span class="held-pay-tag">' + esc(inv.paymentMethod) + '</span>') : '')
+      +   (inv.note ? ('<span class="held-note-tag">' + esc(inv.note) + '</span>') : '')
+      + '</div>'
+      + '<div class="held-items-preview">' + esc(inv.preview || '') + '</div>'
+      + '<div class="held-foot">'
+      +   '<span class="held-total">' + fmt(inv.netTotal) + '</span>'
+      +   '<div class="held-btns">'
+      +     '<button class="held-resume-btn" data-hact="resume">استرجاع للسلة</button>'
+      +     '<button class="held-del-btn" data-hact="del">حذف</button>'
+      +   '</div>'
+      + '</div>'
+      + '</article>'
+    );
+  }
+  grid.innerHTML = h.join('');
+}
 
 /* ===================== CART STATE & PERMANENTLY OPEN CART UI ===================== */
 function saveCart(){
@@ -1987,9 +2241,10 @@ function loadCart(){
       };
     });
     cartState.globalDiscount = Math.max(0, round2(loaded.globalDiscount));
+    cartState.paymentMethod = PAY_METHODS.indexOf(loaded.paymentMethod) >= 0 ? loaded.paymentMethod : '';
     cartState.note = typeof loaded.note === 'string' ? loaded.note : '';
   } else {
-    cartState = { items: [], globalDiscount: 0, note: '' };
+    cartState = { items: [], globalDiscount: 0, paymentMethod: '', note: '' };
   }
   updateCartHeaderInfo();
 }
@@ -2040,8 +2295,18 @@ function computeCartMetrics(){
   };
 }
 function updateCartHeaderInfo(){
+  var hasItems = cartState.items.length > 0;
   $('sheetCount').textContent = cartState.items.length + ' صنف';
-  $('clearCartBtn').style.display = cartState.items.length ? 'inline-block' : 'none';
+  $('holdCartBtn').style.display = hasItems ? 'inline-block' : 'none';
+  $('clearCartBtn').style.display = hasItems ? 'inline-block' : 'none';
+}
+function flashQuickAdd(label){
+  var el = $('quickAddFlash');
+  if(!el) return;
+  el.textContent = label;
+  el.classList.add('show');
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(function(){ el.classList.remove('show'); }, 1500);
 }
 function syncAddButtons(code){
   var sel = '.add-btn[data-add="' + code.replace(/"/g, '\\"') + '"]';
@@ -2072,18 +2337,70 @@ function syncAllAddButtons(){
     }
   }
 }
-function addToCart(code){
-  if(!productMap[code]) return;
+function addToCart(code, addQty){
+  var p = productMap[code];
+  if(!p) return;
+  var inc = Math.max(1, Math.floor(Number(addQty) || 1));
   activeInvForCart = null;
   var item = getCartItem(code);
-  if(item) item.qty += 1;
-  else cartState.items.push({ c: code, qty: 1, discount: 0 });
+  if(item) item.qty += inc;
+  else cartState.items.push({ c: code, qty: inc, discount: 0 });
   saveCart();
   updateInvoiceCounterUI();
   renderCart();
   syncAddButtons(code);
+  flashQuickAdd('+' + inc + ' ' + p.n.slice(0, 18));
   if(navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
 }
+
+/* Feature 3: Apply Agreed Final Net Total directly without mental discount math */
+function applyAgreedNetTotal(rawVal){
+  var m = computeCartMetrics();
+  if(!m.lines.length) return;
+  var val = parseFloat(rawVal);
+  if(isNaN(val) || rawVal === ''){
+    // Clearing agreed net resets global discount to 0
+    cartState.globalDiscount = 0;
+    saveCart();
+    updateCartTotalsUI();
+    return;
+  }
+  var agreed = Math.max(0, Math.min(round2(val), m.grossTotal));
+  var afterItemDisc = round2(m.grossTotal - m.itemDiscountTotal);
+
+  if(agreed <= afterItemDisc){
+    cartState.globalDiscount = round2(afterItemDisc - agreed);
+  } else {
+    // Agreed final price is higher than after-item-discount subtotal -> adjust item discounts down cleanly
+    cartState.globalDiscount = 0;
+    var neededItemDisc = round2(m.grossTotal - agreed);
+    var rem = neededItemDisc;
+    for(var i = 0; i < cartState.items.length; i++){
+      var it = cartState.items[i];
+      var p = productMap[it.c];
+      if(!p) continue;
+      var lineMax = round2(p.s * it.qty);
+      var keep = Math.min(it.discount, rem, lineMax);
+      it.discount = round2(keep);
+      rem = round2(rem - keep);
+      var rowInp = $('cartBody').querySelector('.c-item[data-ccode="' + it.c.replace(/"/g, '\\"') + '"] .c-disc-input');
+      if(rowInp) rowInp.value = it.discount > 0 ? String(it.discount) : '';
+    }
+  }
+  saveCart();
+  updateCartTotalsUI();
+}
+
+function syncQuickNoteChips(){
+  var cur = (cartState.note || '').trim();
+  var chips = document.querySelectorAll('.qnote-chip[data-qnote]');
+  for(var i = 0; i < chips.length; i++){
+    var tag = chips[i].getAttribute('data-qnote');
+    var active = cur === tag || cur.indexOf(tag) > -1;
+    chips[i].classList.toggle('active', active);
+  }
+}
+
 function renderCart(){
   var body = $('cartBody');
   var foot = $('cartFoot');
@@ -2091,7 +2408,7 @@ function renderCart(){
 
   if(!cartState.items.length){
     $('waSentBar').classList.remove('show');
-    body.innerHTML = '<div class="cart-empty">السلة مفتوحة وجاهزة.<br>ابحث عن أي منتج في الأعلى ثم اضغط على زر <b>+</b> لينتقل هنا مباشرة.</div>';
+    body.innerHTML = '<div class="cart-empty">السلة مفتوحة وجاهزة.<br>ابحث عن أي منتج في الأعلى ثم اضغط <b>Enter</b> أو زر <b>+</b> لينتقل هنا مباشرة.</div>';
     foot.innerHTML = '';
     return;
   }
@@ -2136,6 +2453,15 @@ function renderCart(){
   }
   body.innerHTML = itemsHtml.join('');
 
+  var payBtnsHtml = PAY_METHODS.map(function(pm){
+    var isAct = cartState.paymentMethod === pm;
+    return '<button type="button" class="pay-btn' + (isAct ? ' active' : '') + '" data-pay="' + esc(pm) + '">' + esc(pm) + '</button>';
+  }).join('');
+
+  var qnoteBtnsHtml = QUICK_NOTES.map(function(qn){
+    return '<button type="button" class="qnote-chip" data-qnote="' + esc(qn) + '">' + esc(qn) + '</button>';
+  }).join('');
+
   foot.innerHTML =
     '<div class="g-disc-row">'
     + '<label for="globalDiscInput">خصم عام على كل الفاتورة:</label>'
@@ -2144,14 +2470,24 @@ function renderCart(){
     + '<div class="sum-rows">'
     +   '<div class="sum-row"><span>المجموع قبل الخصم (<b id="sumUnits">0</b> قطعة)</span><b id="sumGross">0</b></div>'
     +   '<div class="sum-row disc" id="sumDiscRow" style="display:none"><span>إجمالي الخصم</span><b id="sumDisc">0</b></div>'
-    +   '<div class="sum-row net"><span>الصافي النهائي</span><b id="sumNet">0</b></div>'
+    +   '<div class="sum-row net">'
+    +     '<span>الصافي النهائي <small class="agreed-net-hint">(قابل للتعديل)</small></span>'
+    +     '<span class="agreed-net-wrap">'
+    +       '<input class="agreed-net-input" id="agreedNetInput" type="number" inputmode="decimal" min="0" value="' + m.netTotal + '" aria-label="الصافي النهائي المتفق عليه">'
+    +     '</span>'
+    +   '</div>'
     + '</div>'
     + '<div class="profit-box" id="profitBox">'
     +   '<span class="p-main" id="profitMain">ربحك الصافي: 0</span>'
     +   '<span class="p-cost">التكلفة: <bdi dir="ltr" id="sumCost">0</bdi></span>'
     + '</div>'
     + '<div class="profit-warn" id="profitWarn">تنبيه: يوجد منتج في السلة سعر شرائه 0، راجع الربح.</div>'
-    + '<input class="note-input" id="invNoteInput" type="text" maxlength="120" placeholder="ملاحظة اختيارية (اسم الزبون أو طريقة الدفع)…" value="' + esc(cartState.note) + '">'
+    + '<div class="pay-section">'
+    +   '<div class="pay-lbl"><span>طريقة الدفع (لمسة واحدة):</span><b id="paySelectedTxt">' + (cartState.paymentMethod ? esc(cartState.paymentMethod) : 'غير محددة') + '</b></div>'
+    +   '<div class="pay-grid" id="payGrid">' + payBtnsHtml + '</div>'
+    + '</div>'
+    + '<div class="qnotes-row" id="qnotesRow">' + qnoteBtnsHtml + '</div>'
+    + '<input class="note-input" id="invNoteInput" type="text" maxlength="120" placeholder="ملاحظة اختيارية (اسم الزبون أو رقم الهاتف)…" value="' + esc(cartState.note) + '">'
     + '<div class="pdf-actions">'
     +   '<button class="btn-wa" id="shareWaPdfBtn">'
     +     '<svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>'
@@ -2161,6 +2497,7 @@ function renderCart(){
     + '</div>';
 
   updateCartTotalsUI(m);
+  syncQuickNoteChips();
 
   $('globalDiscInput').addEventListener('input', function(e){
     var mNow = computeCartMetrics();
@@ -2175,13 +2512,64 @@ function renderCart(){
     saveCart();
     updateCartTotalsUI();
   });
+
+  var agreedInp = $('agreedNetInput');
+  agreedInp.addEventListener('focus', function(){ agreedInp.select(); });
+  agreedInp.addEventListener('input', function(e){
+    applyAgreedNetTotal(e.target.value);
+  });
+  agreedInp.addEventListener('blur', function(){
+    var mLatest = computeCartMetrics();
+    agreedInp.value = String(mLatest.netTotal);
+  });
+  agreedInp.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      agreedInp.blur();
+    }
+  });
+
+  $('payGrid').addEventListener('click', function(e){
+    var btn = e.target.closest('.pay-btn[data-pay]');
+    if(!btn) return;
+    var chosen = btn.getAttribute('data-pay');
+    cartState.paymentMethod = (cartState.paymentMethod === chosen) ? '' : chosen;
+    saveCart();
+    var allBtns = $('payGrid').querySelectorAll('.pay-btn[data-pay]');
+    for(var b = 0; b < allBtns.length; b++){
+      allBtns[b].classList.toggle('active', allBtns[b].getAttribute('data-pay') === cartState.paymentMethod);
+    }
+    $('paySelectedTxt').textContent = cartState.paymentMethod || 'غير محددة';
+  });
+
+  $('qnotesRow').addEventListener('click', function(e){
+    var chip = e.target.closest('.qnote-chip[data-qnote]');
+    if(!chip) return;
+    var tag = chip.getAttribute('data-qnote');
+    var cur = (cartState.note || '').trim();
+    if(!cur){
+      cartState.note = tag;
+    } else if(cur === tag){
+      cartState.note = '';
+    } else if(cur.indexOf(tag) > -1){
+      cartState.note = cur.replace(tag, '').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    } else {
+      cartState.note = cur + ' - ' + tag;
+    }
+    $('invNoteInput').value = cartState.note;
+    saveCart();
+    syncQuickNoteChips();
+  });
+
   $('invNoteInput').addEventListener('input', function(e){
     cartState.note = e.target.value;
     saveCart();
+    syncQuickNoteChips();
   });
   $('shareWaPdfBtn').onclick = sharePdfToWhatsApp;
   $('dlPdfBtn').onclick = openPdfNameModal;
 }
+
 function updateCartTotalsUI(precomputed){
   var m = precomputed || computeCartMetrics();
 
@@ -2203,7 +2591,8 @@ function updateCartTotalsUI(precomputed){
     }
   }
 
-  var uEl = $('sumUnits'), gEl = $('sumGross'), dRow = $('sumDiscRow'), dEl = $('sumDisc'), nEl = $('sumNet');
+  var uEl = $('sumUnits'), gEl = $('sumGross'), dRow = $('sumDiscRow'), dEl = $('sumDisc');
+  var agreedEl = $('agreedNetInput'), gDiscEl = $('globalDiscInput');
   var pBox = $('profitBox'), pMain = $('profitMain'), cEl = $('sumCost'), pWarn = $('profitWarn');
   if(!uEl) return;
 
@@ -2215,7 +2604,12 @@ function updateCartTotalsUI(precomputed){
   } else {
     dRow.style.display = 'none';
   }
-  nEl.textContent = fmt(m.netTotal);
+  if(gDiscEl && document.activeElement !== gDiscEl){
+    gDiscEl.value = m.globalDisc > 0 ? String(m.globalDisc) : '';
+  }
+  if(agreedEl && document.activeElement !== agreedEl){
+    agreedEl.value = String(m.netTotal);
+  }
   cEl.textContent = fmt(m.totalCost);
 
   pBox.className = 'profit-box' + (m.profit < 0 ? ' loss' : (m.profit === 0 ? ' zero' : ''));
@@ -2460,6 +2854,22 @@ function hl(name, toks){
   return open ? out + '</mark>' : out;
 }
 
+function parseQueryAndQty(raw){
+  var s = String(raw || '').trim();
+  var qty = 1;
+  // Optional fast quantity multiplier syntax: "56*3" or "3*56"
+  var mRight = s.match(/^(.+?)\s*\*\s*(\d+)$/);
+  var mLeft = s.match(/^(\d+)\s*\*\s*(.+)$/);
+  if(mRight && Number(mRight[2]) >= 1){
+    s = mRight[1].trim();
+    qty = Math.min(999, Math.floor(Number(mRight[2])));
+  } else if(mLeft && Number(mLeft[1]) >= 1 && mLeft[2].trim().length >= 1){
+    qty = Math.min(999, Math.floor(Number(mLeft[1])));
+    s = mLeft[2].trim();
+  }
+  return { query: s, qty: qty };
+}
+
 function searchProducts(rawQ){
   var qf = normFuzzy(rawQ);
   if(!qf) return { res: [], toks: [] };
@@ -2517,25 +2927,25 @@ function buildProductCardHtml(p, hlToks){
   );
 }
 
-/* Main Screen Search Render: Shows ONLY searched product(s); hidden completely when query is empty */
+/* Main Screen Search Render */
 function renderSearch(){
   var q = $('q').value;
-  var trimmed = q.trim();
+  var parsed = parseQueryAndQty(q);
   $('clr').style.display = q ? 'block' : 'none';
 
   var area = $('searchArea');
   var list = $('searchList');
 
-  if(!trimmed || !products.length){
+  if(!parsed.query || !products.length){
     area.classList.remove('show');
     list.innerHTML = '';
     return;
   }
 
-  var r = searchProducts(trimmed);
+  var r = searchProducts(parsed.query);
   var total = r.res.length;
   area.classList.add('show');
-  $('srCount').textContent = 'النتائج: ' + total;
+  $('srCount').textContent = 'النتائج: ' + total + (parsed.qty > 1 ? (' (×' + parsed.qty + ')') : '');
 
   if(!total){
     list.innerHTML = '<div class="sr-empty">لا توجد نتائج مطابقة. جرّب كلمة أقصر أو جزءاً من الباركود.</div>';
@@ -2550,7 +2960,7 @@ function renderSearch(){
   list.innerHTML = h.join('');
 }
 
-/* Full-Page Catalog Render with smooth batching */
+/* Full-Page Catalog Render */
 function renderCatalog(resetBatch){
   var grid = $('catalogList');
   var cq = $('catQ').value;
@@ -2595,18 +3005,32 @@ function renderCatalog(resetBatch){
   if(mb) mb.onclick = function(){ renderCatalog(false); };
 }
 
-/* Add-to-cart click delegation for both search list and catalog list */
-function bindAddClick(listEl){
-  listEl.addEventListener('click', function(e){
-    var addBtn = e.target.closest('.add-btn');
-    if(addBtn){
-      e.stopPropagation();
-      addToCart(addBtn.getAttribute('data-add'));
-    }
-  });
-}
-bindAddClick($('searchList'));
-bindAddClick($('catalogList'));
+/* Add-to-cart click delegation */
+$('searchList').addEventListener('click', function(e){
+  var addBtn = e.target.closest('.add-btn');
+  if(addBtn){
+    e.stopPropagation();
+    var parsed = parseQueryAndQty($('q').value);
+    addToCart(addBtn.getAttribute('data-add'), parsed.qty);
+  }
+});
+$('catalogList').addEventListener('click', function(e){
+  var addBtn = e.target.closest('.add-btn');
+  if(addBtn){
+    e.stopPropagation();
+    addToCart(addBtn.getAttribute('data-add'), 1);
+  }
+});
+$('heldList').addEventListener('click', function(e){
+  var btn = e.target.closest('button[data-hact]');
+  if(!btn) return;
+  var card = btn.closest('.held-card');
+  if(!card) return;
+  var hid = card.getAttribute('data-hid');
+  var act = btn.getAttribute('data-hact');
+  if(act === 'resume') resumeHeldInvoice(hid);
+  else if(act === 'del') deleteHeldInvoice(hid);
+});
 
 /* ===================== SIDEBAR CONTROLS ===================== */
 function openSidebar(){
@@ -2626,23 +3050,25 @@ $('burger').onclick = openSidebar;
 $('sideClose').onclick = closeSidebar;
 $('sideBackdrop').onclick = closeSidebar;
 
-// Sidebar order: 1. تحديث النسخة, 2. قائمة المنتجات, 3. حول الصفحة
 $('sideUploadBtn').onclick = function(){ closeSidebar(); $('file').click(); };
 $('sideCatalogBtn').onclick = function(){ switchView('catalog'); };
+$('sideHeldBtn').onclick = function(){ switchView('held'); };
 $('sideAboutBtn').onclick = function(){ switchView('about'); };
 
 $('catalogBackBtn').onclick = function(){ switchView('home'); };
+$('heldBackBtn').onclick = function(){ switchView('home'); };
 $('aboutBackBtn').onclick = function(){ switchView('home'); };
 
 /* ===================== CART INTERACTIONS ===================== */
 function clearCartNow(){
   activeInvForCart = null;
-  cartState = { items: [], globalDiscount: 0, note: '' };
+  cartState = { items: [], globalDiscount: 0, paymentMethod: '', note: '' };
   saveCart();
   updateInvoiceCounterUI();
   renderCart();
   syncAllAddButtons();
 }
+$('holdCartBtn').onclick = holdCurrentInvoice;
 $('clearCartBtn').onclick = clearCartNow;
 $('waNewSaleBtn').onclick = clearCartNow;
 
@@ -2710,8 +3136,27 @@ $('cartBody').addEventListener('input', function(e){
 /* ===================== GENERAL EVENTS & INIT ===================== */
 $('q').addEventListener('input', function(){
   clearTimeout(renderTimer);
-  renderTimer = setTimeout(renderSearch, 30);
+  renderTimer = setTimeout(renderSearch, 25);
 });
+
+/* Feature 1: Instant Add on Enter Key */
+$('q').addEventListener('keydown', function(e){
+  if(e.key !== 'Enter') return;
+  e.preventDefault();
+  clearTimeout(renderTimer);
+  var parsed = parseQueryAndQty($('q').value);
+  if(!parsed.query || !products.length) return;
+  var r = searchProducts(parsed.query);
+  if(!r.res.length){
+    renderSearch();
+    return;
+  }
+  addToCart(r.res[0].c, parsed.qty);
+  $('q').value = '';
+  renderSearch();
+  $('q').focus();
+});
+
 function clearSearchInput(){
   $('q').value = '';
   renderSearch();
@@ -2774,7 +3219,7 @@ $('reset').onclick = async function(){
   if(!confirm('هل تريد مسح قائمة المنتجات المحفوظة من هذا الجهاز؟')) return;
   await storageClear();
   activeInvForCart = null;
-  cartState = { items: [], globalDiscount: 0, note: '' };
+  cartState = { items: [], globalDiscount: 0, paymentMethod: '', note: '' };
   saveCart();
   setData([], '', '');
   switchView('home');
@@ -2802,6 +3247,7 @@ document.addEventListener('keydown', function(e){
 });
 
 async function init(){
+  loadHeldInvoices();
   var st = await storageLoad();
   if(st && st.rows && st.rows.length){
     setData(st.rows, st.ts || '', st.fileName || '');
@@ -2812,7 +3258,6 @@ async function init(){
   renderSearch();
   renderCart();
 
-  // Lazy-preload PDF fonts during idle time so startup is instant
   var idleFn = window.requestIdleCallback || function(cb){ setTimeout(cb, 1200); };
   idleFn(function(){ preloadPdfFonts().catch(function(){}); });
 }
