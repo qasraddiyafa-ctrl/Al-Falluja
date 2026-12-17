@@ -134,6 +134,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 #statusWrap.ok{display:flex;background:var(--okbg);color:var(--ok);border-color:var(--okbd)}
 #statusWrap.err{display:flex;background:var(--errbg);color:var(--err);border-color:var(--errbd)}
 #statusWrap.info{display:flex;background:var(--pri3);color:var(--pri2);border-color:var(--bd)}
+#statusWrap.warn{display:flex;background:var(--buybg);color:var(--buy);border-color:var(--buybd)}
 #statusText{flex:1;min-width:0}
 .status-close{border:0;background:transparent;color:inherit;font-size:13px;cursor:pointer;padding:0 3px;line-height:1;opacity:.8;flex:none}
 
@@ -239,7 +240,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .inv-tbl tbody tr{cursor:pointer;transition:background .12s ease}
 .inv-tbl tbody tr:hover{background:var(--pri3)}
 .inv-tbl tbody tr.editing-row{background:var(--buybg)}
-.col-code{width:46px;color:var(--pri2);font-weight:800;font-size:11.5px;direction:ltr}
+.col-code{width:54px;color:var(--pri2);font-weight:800;font-size:11px;direction:ltr;word-break:break-all;line-height:1.2}
 .col-item{width:auto;text-align:right!important;padding-right:6px!important;word-break:break-word;line-height:1.3}
 .col-qty{width:42px;direction:ltr}
 .col-price{width:60px;direction:ltr}
@@ -1964,8 +1965,8 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
 
   /* 5 Clean Columns matching the table: الكود | الصنف | الكمية | السعر | الإجمالي */
   var colDefs = [
-    { lbl: 'الكود',     w: 58.0,  align: 'center', dir: 'ltr' },
-    { lbl: 'الصنف',     w: 247.28, align: 'right',  dir: 'rtl' },
+    { lbl: 'الكود',     w: 76.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الصنف',     w: 229.28, align: 'right',  dir: 'rtl' },
     { lbl: 'الكمية',    w: 56.0,  align: 'center', dir: 'ltr' },
     { lbl: 'السعر',     w: 84.0,  align: 'center', dir: 'ltr' },
     { lbl: 'الإجمالي',  w: 94.0,  align: 'center', dir: 'ltr' }
@@ -2039,7 +2040,9 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
     }
 
     var midY = y + rowH / 2;
-    pdf.text(String(p.c), colDefs[0].xM, midY, 9.5, C_INK, true, 'center', 'ltr');
+    var codeStrPdf = String(p.c);
+    var codeFontSz = codeStrPdf.length > 9 ? 7.6 : (codeStrPdf.length > 6 ? 8.5 : 9.5);
+    pdf.text(codeStrPdf, colDefs[0].xM, midY, codeFontSz, C_INK, true, 'center', 'ltr');
 
     var startNY = y + (rowH - (nameLines.length - 1) * 13.5) / 2;
     for(var nl = 0; nl < nameLines.length; nl++){
@@ -2335,19 +2338,23 @@ function loadActiveInvoice(){
   try {
     var st = JSON.parse(localStorage.getItem(ACTIVE_INV_KEY) || 'null');
     if(st && Array.isArray(st.items)){
-      invState.items = st.items.filter(function(it){
-        return it && it.c && Number(it.qty) > 0;
-      }).map(function(it){
-        var p = productMap[it.c];
-        return {
-          c: String(it.c),
-          name: p ? p.n : String(it.name || it.c),
-          qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
-          officialPrice: p ? p.s : round2(it.officialPrice || it.unitPrice),
-          unitPrice: round2(it.unitPrice),
-          buyPrice: p ? p.b : round2(it.buyPrice || 0)
-        };
-      });
+      if(!products.length){
+        invState.items = [];
+      } else {
+        invState.items = st.items.filter(function(it){
+          return it && it.c && productMap[it.c] && Number(it.qty) > 0;
+        }).map(function(it){
+          var p = productMap[it.c];
+          return {
+            c: p.c,
+            name: p.n,
+            qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
+            officialPrice: p.s,
+            unitPrice: round2(it.unitPrice),
+            buyPrice: p.b
+          };
+        });
+      }
       invState.paymentMethod = PAY_METHODS.indexOf(st.paymentMethod) >= 0 ? st.paymentMethod : '';
     }
   } catch(_){}
@@ -2367,6 +2374,12 @@ function lookupProductByCodeInput(raw){
   var formatted = formatCode(norm);
   if(productMap[formatted]) return productMap[formatted];
   if(productMap[norm]) return productMap[norm];
+  if(/^\d+$/.test(norm)){
+    var stripped = norm.replace(/^0+/, '') || '0';
+    var strippedFmt = formatCode(stripped);
+    if(productMap[strippedFmt]) return productMap[strippedFmt];
+    if(productMap[stripped]) return productMap[stripped];
+  }
   return null;
 }
 
@@ -2382,10 +2395,10 @@ function updateProductHintWithStock(p){
   var totalWanted = alreadyInInv + Math.max(1, typedQty);
   if(p.q <= 0){
     hint.className = 'prod-hint stock-low';
-    hint.textContent = p.n + ' (' + fmt(p.s) + ') · المخزون: 0';
+    hint.textContent = p.n + ' (' + fmt(p.s) + ') · تنبيه: الرصيد في الملف 0';
   } else if(totalWanted > p.q){
     hint.className = 'prod-hint stock-low';
-    hint.textContent = p.n + ' (' + fmt(p.s) + ') · المتوفر: ' + fmt(p.q);
+    hint.textContent = p.n + ' (' + fmt(p.s) + ') · تنبيه: المتوفر في الملف ' + fmt(p.q);
   } else {
     hint.className = 'prod-hint';
     // Show ONLY product name and official sale price — NEVER purchase price!
@@ -2453,6 +2466,16 @@ function commitEntryToInvoice(newEntry){
 
 function addOrUpdateInvoiceItem(){
   clearFieldWarnings();
+  if(!products.length){
+    showGuardAlert(
+      'لم يتم تحميل ملف المخزون (.dbz)',
+      'لا يمكن إضافة أصناف قبل تحميل ملف النسخة الاحتياطية (.dbz) من القائمة الجانبية (☰).',
+      $('invCodeInput'),
+      false
+    );
+    return;
+  }
+
   var rawCode = $('invCodeInput').value.trim();
   if(!rawCode){
     showGuardAlert(
@@ -2465,10 +2488,21 @@ function addOrUpdateInvoiceItem(){
   }
 
   var p = lookupProductByCodeInput(rawCode);
-  var code = p ? p.c : formatCode(normBase(rawCode));
-  var name = p ? p.n : ('صنف #' + code);
-  var officialPrice = p ? p.s : 0;
-  var buyPrice = p ? p.b : 0;
+  if(!p){
+    var typedClean = formatCode(normBase(rawCode));
+    showGuardAlert(
+      'الكود غير موجود في المخزون',
+      'الكود (' + typedClean + ') غير مسجل في ملف دفتري (.dbz) نهائياً. تأكد من رقم الباركود الصحيح.',
+      $('invCodeInput'),
+      true
+    );
+    return;
+  }
+
+  var code = p.c;
+  var name = p.n;
+  var officialPrice = p.s;
+  var buyPrice = p.b;
 
   var rawQtyStr = String($('invQtyInput').value || '').trim();
   var parsedQty = Number(rawQtyStr);
@@ -2484,18 +2518,6 @@ function addOrUpdateInvoiceItem(){
   var qty = parsedQty;
 
   var rawPriceStr = String($('invPriceInput').value || '').trim();
-  if(!p && rawPriceStr === ''){
-    showGuardAlert(
-      'الكود غير موجود في المخزون',
-      products.length
-        ? ('الكود (' + code + ') غير مسجل في نسخة دفتري. تأكد من رقم الكود أو أدخل السعر يدوياً للمتابعة.')
-        : 'لم يتم تحميل ملف المخزون (.dbz) بعد. حمّل الملف من القائمة الجانبية (☰) أو أدخل السعر يدوياً.',
-      $('invPriceInput'),
-      true
-    );
-    return;
-  }
-
   var parsedPrice = Number(rawPriceStr);
   if(rawPriceStr === '' || isNaN(parsedPrice) || parsedPrice <= 0){
     showGuardAlert(
@@ -2518,21 +2540,60 @@ function addOrUpdateInvoiceItem(){
     buyPrice: buyPrice
   };
 
-  // Guard against accidental extra-zero typo when entered price exceeds official sale price
-  if(p && p.s > 0 && unitPrice > p.s){
+  function checkPriceAndCommit(){
+    if(p.s > 0 && unitPrice > p.s){
+      showConfirmDialog({
+        title: 'السعر أعلى من سعر البيع الرسمي',
+        message: 'السعر المُدخل (' + fmt(unitPrice) + ') أكبر من سعر البيع المسجل لهذا الصنف (' + fmt(p.s) + '). هل تريد الإضافة بهذا السعر؟',
+        yesText: 'نعم، أضف',
+        noText: 'تعديل السعر',
+        primary: true,
+        onConfirm: function(){ commitEntryToInvoice(newEntry); },
+        onCancel: function(){ triggerFieldWarn($('invPriceInput'), true); }
+      });
+      return;
+    }
+    commitEntryToInvoice(newEntry);
+  }
+
+  // Stock check is non-blocking: warn the employee if quantity exceeds .dbz stock, but NEVER stop them
+  var alreadyInInv = 0;
+  for(var i = 0; i < invState.items.length; i++){
+    if(i === editingRowIndex) continue;
+    if(invState.items[i].c === p.c) alreadyInInv += invState.items[i].qty;
+  }
+  var totalWanted = alreadyInInv + qty;
+  var stockAlertMsg = '';
+  if(p.q <= 0){
+    stockAlertMsg = 'تنبيه مخزون: رصيد «' + p.n + '» في ملف دفتري (0) — تمت الإضافة.';
+  } else if(totalWanted > p.q){
+    stockAlertMsg = 'تنبيه مخزون: الكمية المطلوبة (' + fmt(totalWanted) + ') من «' + p.n + '» أكبر من المسجل في ملف دفتري (' + fmt(p.q) + ') — تمت الإضافة.';
+  }
+
+  var origCommit = commitEntryToInvoice;
+  function commitWithStockNotice(entry){
+    origCommit(entry);
+    if(stockAlertMsg){
+      setStatus('warn', stockAlertMsg);
+    } else if($('statusWrap').className === 'warn'){
+      setStatus('', '');
+    }
+  }
+
+  if(p.s > 0 && unitPrice > p.s){
     showConfirmDialog({
       title: 'السعر أعلى من سعر البيع الرسمي',
       message: 'السعر المُدخل (' + fmt(unitPrice) + ') أكبر من سعر البيع المسجل لهذا الصنف (' + fmt(p.s) + '). هل تريد الإضافة بهذا السعر؟',
       yesText: 'نعم، أضف',
       noText: 'تعديل السعر',
       primary: true,
-      onConfirm: function(){ commitEntryToInvoice(newEntry); },
+      onConfirm: function(){ commitWithStockNotice(newEntry); },
       onCancel: function(){ triggerFieldWarn($('invPriceInput'), true); }
     });
     return;
   }
 
-  commitEntryToInvoice(newEntry);
+  commitWithStockNotice(newEntry);
 }
 
 function renderInvoiceTable(){
@@ -2575,6 +2636,7 @@ function openRowActionModal(idx){
   $('rowActionSub').innerHTML = esc(it.c) + ' — ' + esc(it.name) + '<small>الكمية: ' + fmt(it.qty) + ' · السعر: ' + fmt(it.unitPrice) + '</small>';
   $('rowActionModal').classList.add('open');
   syncModalBodyLock();
+  setTimeout(function(){ $('rmCancelBtn').focus(); }, 20);
 }
 function closeRowActionModal(){
   $('rowActionModal').classList.remove('open');
@@ -3269,7 +3331,8 @@ $('searchList').addEventListener('click', function(e){
   if(!btn) return;
   var code = btn.getAttribute('data-pcode');
   switchView('invoice');
-  editingRowIndex = -1;
+  clearFieldWarnings();
+  resetEntryInputs();
   $('invCodeInput').value = code;
   handleCodeInputChange();
   $('invQtyInput').value = '1';
@@ -3370,6 +3433,15 @@ $('invPriceInput').addEventListener('input', function(){
 $('invCodeInput').addEventListener('keydown', function(e){
   if(e.key !== 'Enter') return;
   e.preventDefault();
+  if(!products.length){
+    showGuardAlert(
+      'لم يتم تحميل ملف المخزون (.dbz)',
+      'حمّل ملف النسخة الاحتياطية (.dbz) من القائمة الجانبية (☰) أولاً.',
+      $('invCodeInput'),
+      false
+    );
+    return;
+  }
   var val = $('invCodeInput').value.trim();
   if(!val){
     showGuardAlert(
@@ -3381,20 +3453,31 @@ $('invCodeInput').addEventListener('keydown', function(e){
     return;
   }
   var p = lookupProductByCodeInput(val);
-  if(p){
-    var isDifferentCodeInEdit = (editingRowIndex >= 0 && invState.items[editingRowIndex] && invState.items[editingRowIndex].c !== p.c);
-    if(editingRowIndex < 0 || isDifferentCodeInEdit){
-      $('invPriceInput').value = String(p.s);
-    }
-    $('invQtyInput').focus();
-    $('invQtyInput').select();
-  } else {
-    $('invPriceInput').focus();
+  if(!p){
+    var typedClean = formatCode(normBase(val));
+    showGuardAlert(
+      'الكود غير موجود في المخزون',
+      'الكود (' + typedClean + ') غير مسجل في ملف دفتري (.dbz). تأكد من رقم الكود الصحيح.',
+      $('invCodeInput'),
+      true
+    );
+    return;
   }
+  var isDifferentCodeInEdit = (editingRowIndex >= 0 && invState.items[editingRowIndex] && invState.items[editingRowIndex].c !== p.c);
+  if(editingRowIndex < 0 || isDifferentCodeInEdit){
+    $('invPriceInput').value = String(p.s);
+  }
+  $('invQtyInput').focus();
+  $('invQtyInput').select();
 });
 $('invQtyInput').addEventListener('keydown', function(e){
   if(e.key === 'Enter'){
     e.preventDefault();
+    var p = lookupProductByCodeInput($('invCodeInput').value);
+    if(!p){
+      addOrUpdateInvoiceItem();
+      return;
+    }
     var rawQtyStr = String($('invQtyInput').value || '').trim();
     var parsedQty = Number(rawQtyStr);
     if(!rawQtyStr || isNaN(parsedQty) || parsedQty < 1 || Math.floor(parsedQty) !== parsedQty){
@@ -3440,6 +3523,7 @@ function openClearInvModal(){
   }
   $('clearInvModal').classList.add('open');
   syncModalBodyLock();
+  setTimeout(function(){ $('cancelClearInvBtn').focus(); }, 20);
 }
 function closeClearInvModal(){
   $('clearInvModal').classList.remove('open');
@@ -3514,6 +3598,11 @@ $('reset').onclick = function(){
     onConfirm: async function(){
       await storageClear();
       setData([], '', '');
+      invState = { items: [], paymentMethod: '' };
+      saveActiveInvoice();
+      paintPaymentButtons();
+      resetEntryInputs();
+      renderInvoiceTable();
       switchView('invoice');
       setStatus('info', 'تم مسح البيانات المحلية من هذا الجهاز.');
     }
