@@ -155,7 +155,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 }
 
 /* Top Row: 4 Payment Method Boxes (كاش · بنكيلي · السداد · مصرفي) in place of Customer/Date */
-.pay-top-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.pay-top-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:2px;border-radius:11px;border:1.5px solid transparent;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.pay-top-row.field-warn{border-color:var(--err);background:var(--errbg);box-shadow:0 0 0 3px rgba(180,35,24,.16);animation:shakeWarn .34s ease}
 .pay-box-btn{
   height:32px;padding:0 4px;border-radius:9px;
   border:1.5px solid var(--pri);background:var(--card);color:var(--tx);
@@ -181,13 +182,16 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
   transition:box-shadow .14s ease,border-color .14s ease
 }
 .f-box:focus{box-shadow:0 0 0 2.5px rgba(23,103,179,.18)}
+.f-box.field-warn{border-color:var(--err)!important;background:var(--errbg)!important;box-shadow:0 0 0 3px rgba(180,35,24,.16)!important;animation:shakeWarn .34s ease}
+@keyframes shakeWarn{0%,100%{transform:translateX(0)}22%{transform:translateX(-5px)}45%{transform:translateX(5px)}68%{transform:translateX(-3px)}88%{transform:translateX(3px)}}
 .f-box::placeholder{color:var(--mut);font-weight:600;font-size:12.5px}
 .f-box.num{direction:ltr;text-align:center;font-size:14px}
 .f-box.num:placeholder-shown{direction:rtl;text-align:right}
 
-.entry-row{display:grid;grid-template-columns:1fr 1.15fr .95fr;gap:6px;align-items:end}
+.entry-row{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px;align-items:end}
+.add-btn-grp{display:flex;align-items:stretch;gap:4px}
 .btn-add-row{
-  height:35px;padding:0 8px;border-radius:9px;border:0;
+  flex:1;min-width:0;height:35px;padding:0 8px;border-radius:9px;border:0;
   background:var(--ok);color:#fff;font:inherit;font-size:13px;font-weight:800;
   cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
   box-shadow:0 2px 6px rgba(21,128,61,.25);transition:background .14s ease,transform .1s ease
@@ -196,6 +200,15 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
 .btn-add-row:active{transform:scale(.95)}
 .btn-add-row.editing{background:var(--pri)}
 .btn-add-row svg{width:16px;height:16px}
+.btn-cancel-edit{
+  display:none;flex:none;width:32px;height:35px;padding:0;border-radius:9px;
+  border:1.5px solid var(--errbd);background:var(--errbg);color:var(--err);
+  font:inherit;font-size:13px;font-weight:800;cursor:pointer;place-items:center;
+  transition:transform .1s ease
+}
+.btn-cancel-edit.show{display:grid}
+.btn-cancel-edit:active{transform:scale(.94)}
+.prod-hint.stock-low{color:var(--buy)}
 
 /* 5-Column Compact Table (Stretches to bottom of screen; ONLY this box scrolls) */
 .pay-top-row,.inv-workspace > .f-group,.entry-row,.totals-bar,.inv-bottom-actions{flex:none}
@@ -399,6 +412,23 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
 .fname-input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--tx);font:inherit;font-size:13.5px;font-weight:700;padding:8px 10px}
 .fname-ext{flex:none;background:var(--pri3);color:var(--pri2);font-weight:800;font-size:12px;padding:8px 10px;direction:ltr;border-right:1px solid var(--bd)}
 .fname-preview{font-size:11px;color:var(--mut);margin:0 0 12px;word-break:break-all}
+
+/* Dedicated Small Guard Alert Box Modal (Always on top: z-index 100) */
+.guard-backdrop{z-index:100}
+.guard-card{max-width:330px;border:2px solid var(--errbd);padding:15px 14px 13px}
+.guard-icon{
+  width:38px;height:38px;margin:0 auto 8px;border-radius:50%;
+  background:var(--errbg);color:var(--err);border:1.5px solid var(--errbd);
+  display:grid;place-items:center;font-weight:800;font-size:19px;line-height:1
+}
+.guard-card h4{margin:0 0 5px;font-size:15px;font-weight:800;color:var(--err)}
+.guard-msg{margin:0 0 13px;font-size:12.5px;font-weight:700;color:var(--tx);line-height:1.55}
+.guard-ok-btn{
+  width:100%;height:36px;border-radius:9px;border:0;
+  background:var(--err);color:#fff;font:inherit;font-size:13px;font-weight:800;
+  cursor:pointer;transition:opacity .14s ease,transform .1s ease
+}
+.guard-ok-btn:active{transform:scale(.97)}
 </style>
 </head>
 <body class="in-invoice-view">
@@ -462,7 +492,7 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
  </div>
  <div class="side-foot">
   <span>Developed by Khaled</span>
-  <span class="ver-pill">Version 5.1</span>
+  <span class="ver-pill">Version 5.2</span>
  </div>
 </aside>
 
@@ -483,9 +513,9 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
 <main id="viewInvoice" class="page-view active">
  <div class="wrap inv-workspace">
 
-  <!-- Top Row: 4 Payment Method Boxes (كاش · بنكيلي · السداد · مصرفي) -->
+  <!-- Top Row: 4 Payment Method Boxes (Must explicitly choose one before Paid) -->
   <div class="pay-top-row" id="payTopRow">
-   <button type="button" class="pay-box-btn active" data-pay="كاش">كاش</button>
+   <button type="button" class="pay-box-btn" data-pay="كاش">كاش</button>
    <button type="button" class="pay-box-btn" data-pay="بنكيلي">بنكيلي</button>
    <button type="button" class="pay-box-btn" data-pay="السداد">السداد</button>
    <button type="button" class="pay-box-btn" data-pay="مصرفي">مصرفي</button>
@@ -510,10 +540,13 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
     <label class="f-lbl" for="invPriceInput">السعر</label>
     <input class="f-box num" id="invPriceInput" type="number" inputmode="decimal" min="0" placeholder="السعر">
    </div>
-   <button type="button" class="btn-add-row" id="invAddBtn">
-    <span id="invAddBtnTxt">أضف</span>
-    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-   </button>
+   <div class="add-btn-grp">
+    <button type="button" class="btn-add-row" id="invAddBtn">
+     <span id="invAddBtnTxt">أضف</span>
+     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="btn-cancel-edit" id="cancelEditBtn" title="إلغاء التعديل" aria-label="إلغاء التعديل">✕</button>
+   </div>
   </div>
 
   <!-- 5-Column Compact Table (# | الصنف | الكمية | السعر | الإجمالي) -->
@@ -605,7 +638,7 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
    <div class="about-meta" id="meta">لم يتم تحميل أي نسخة احتياطية على هذا الجهاز بعد.</div>
    <div class="about-credit">
     <span class="about-dev"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</span>
-    <span class="about-ver">Version 5.1</span>
+    <span class="about-ver">Version 5.2</span>
    </div>
    <div class="about-actions">
     <button class="about-btn" id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
@@ -657,13 +690,35 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
  </div>
 </div>
 
+<!-- Unified Custom Confirmation Dialog (Replaces native window.confirm) -->
+<div class="modal-backdrop" id="appConfirmModal" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMsg">
+ <div class="modal-card warn-title">
+  <h4 id="appConfirmTitle">تأكيد الإجراء</h4>
+  <div class="modal-sub" id="appConfirmMsg"></div>
+  <div class="modal-actions-2">
+   <button type="button" class="modal-btn modal-btn-danger" id="appConfirmYesBtn">تأكيد</button>
+   <button type="button" class="modal-btn modal-btn-cancel" id="appConfirmNoBtn">إلغاء</button>
+  </div>
+ </div>
+</div>
+
+<!-- Small Guard / Prerequisite Alert Box Modal -->
+<div class="modal-backdrop guard-backdrop" id="guardAlertModal" role="alertdialog" aria-modal="true" aria-labelledby="guardAlertTitle" aria-describedby="guardAlertMsg">
+ <div class="modal-card guard-card">
+  <div class="guard-icon" aria-hidden="true">!</div>
+  <h4 id="guardAlertTitle">تنبيه</h4>
+  <div class="guard-msg" id="guardAlertMsg"></div>
+  <button type="button" class="guard-ok-btn" id="guardAlertOkBtn">حسناً</button>
+ </div>
+</div>
+
 <input id="file" type="file" hidden>
 
 <script>
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 5.1";
+var APP_VERSION = "Version 5.2";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var ACTIVE_INV_KEY = "pp_active_inv_v5";
@@ -685,13 +740,14 @@ var searchFilteredList = [];
 var searchTimer = null;
 var cachedBrotli = null;
 
-// Current invoice state: items = [{ c, name, qty, officialPrice, unitPrice, buyPrice }]
-var invState = { items: [], paymentMethod: 'كاش' };
+// Current invoice state: paymentMethod starts empty ('') so employee MUST explicitly choose one
+var invState = { items: [], paymentMethod: '' };
 var editingRowIndex = -1;
 var selectedModalRowIndex = -1;
 var savedInvoices = [];
 var heldInvoices = [];
 var pendingDownloadInvId = null;
+var guardAfterCloseFn = null;
 
 function $(id){ return document.getElementById(id); }
 
@@ -2090,6 +2146,82 @@ function setStatus(type, text){
   txt.textContent = text;
 }
 
+function syncModalBodyLock(){
+  var anyOpen = !!document.querySelector('.modal-backdrop.open');
+  document.body.classList.toggle('modal-open', anyOpen);
+}
+
+function clearFieldWarnings(){
+  var warned = document.querySelectorAll('.field-warn');
+  for(var i = 0; i < warned.length; i++){
+    warned[i].classList.remove('field-warn');
+  }
+}
+
+function triggerFieldWarn(el, focusIt){
+  if(!el) return;
+  el.classList.remove('field-warn');
+  void el.offsetWidth; // restart shake animation on repeated attempts
+  el.classList.add('field-warn');
+  if(focusIt && typeof el.focus === 'function'){
+    try { el.focus(); if(typeof el.select === 'function') el.select(); } catch(_){}
+  }
+}
+
+function showGuardAlert(title, message, targetEl, focusTarget){
+  guardAfterCloseFn = function(){
+    if(targetEl) triggerFieldWarn(targetEl, !!focusTarget);
+  };
+  $('guardAlertTitle').textContent = title || 'تنبيه';
+  $('guardAlertMsg').textContent = message || '';
+  $('guardAlertModal').classList.add('open');
+  syncModalBodyLock();
+  if(targetEl) triggerFieldWarn(targetEl, false);
+  if(navigator.vibrate) try { navigator.vibrate([35, 40, 35]); } catch(_){}
+  setTimeout(function(){
+    var okBtn = $('guardAlertOkBtn');
+    if(okBtn) okBtn.focus();
+  }, 20);
+}
+
+function closeGuardAlert(){
+  if(!$('guardAlertModal').classList.contains('open')) return;
+  $('guardAlertModal').classList.remove('open');
+  syncModalBodyLock();
+  var fn = guardAfterCloseFn;
+  guardAfterCloseFn = null;
+  if(typeof fn === 'function') setTimeout(fn, 20);
+}
+
+var confirmYesCallback = null;
+var confirmNoCallback = null;
+
+function showConfirmDialog(opts){
+  opts = opts || {};
+  $('appConfirmTitle').textContent = opts.title || 'تأكيد الإجراء';
+  $('appConfirmMsg').textContent = opts.message || '';
+  var yesBtn = $('appConfirmYesBtn');
+  var noBtn = $('appConfirmNoBtn');
+  yesBtn.textContent = opts.yesText || 'تأكيد';
+  noBtn.textContent = opts.noText || 'إلغاء';
+  yesBtn.className = 'modal-btn ' + (opts.primary ? 'modal-btn-pri' : 'modal-btn-danger');
+  confirmYesCallback = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
+  confirmNoCallback = typeof opts.onCancel === 'function' ? opts.onCancel : null;
+  $('appConfirmModal').classList.add('open');
+  syncModalBodyLock();
+  setTimeout(function(){ noBtn.focus(); }, 20);
+}
+
+function closeConfirmDialog(runCancel){
+  if(!$('appConfirmModal').classList.contains('open')) return;
+  $('appConfirmModal').classList.remove('open');
+  syncModalBodyLock();
+  var cb = runCancel ? confirmNoCallback : null;
+  confirmYesCallback = null;
+  confirmNoCallback = null;
+  if(typeof cb === 'function') setTimeout(cb, 20);
+}
+
 /* ===================== VIEW NAVIGATION ===================== */
 var VIEW_TITLES = {
   invoice: 'فاتورة جديدة',
@@ -2216,7 +2348,7 @@ function loadActiveInvoice(){
           buyPrice: p ? p.b : round2(it.buyPrice || 0)
         };
       });
-      invState.paymentMethod = PAY_METHODS.indexOf(st.paymentMethod) >= 0 ? st.paymentMethod : 'كاش';
+      invState.paymentMethod = PAY_METHODS.indexOf(st.paymentMethod) >= 0 ? st.paymentMethod : '';
     }
   } catch(_){}
   paintPaymentButtons();
@@ -2238,6 +2370,29 @@ function lookupProductByCodeInput(raw){
   return null;
 }
 
+function updateProductHintWithStock(p){
+  var hint = $('prodHint');
+  if(!p) return;
+  var typedQty = Math.floor(Number($('invQtyInput').value) || 1);
+  var alreadyInInv = 0;
+  for(var i = 0; i < invState.items.length; i++){
+    if(i === editingRowIndex) continue;
+    if(invState.items[i].c === p.c) alreadyInInv += invState.items[i].qty;
+  }
+  var totalWanted = alreadyInInv + Math.max(1, typedQty);
+  if(p.q <= 0){
+    hint.className = 'prod-hint stock-low';
+    hint.textContent = p.n + ' (' + fmt(p.s) + ') · المخزون: 0';
+  } else if(totalWanted > p.q){
+    hint.className = 'prod-hint stock-low';
+    hint.textContent = p.n + ' (' + fmt(p.s) + ') · المتوفر: ' + fmt(p.q);
+  } else {
+    hint.className = 'prod-hint';
+    // Show ONLY product name and official sale price — NEVER purchase price!
+    hint.textContent = p.n + ' (' + fmt(p.s) + ')';
+  }
+}
+
 function handleCodeInputChange(){
   var val = $('invCodeInput').value;
   var hint = $('prodHint');
@@ -2249,10 +2404,9 @@ function handleCodeInputChange(){
   }
   var p = lookupProductByCodeInput(val);
   if(p){
-    hint.className = 'prod-hint';
-    // Show ONLY product name and official sale price — NEVER purchase price!
-    hint.textContent = p.n + ' (' + fmt(p.s) + ')';
-    if(editingRowIndex < 0){
+    updateProductHintWithStock(p);
+    var isDifferentCodeInEdit = (editingRowIndex >= 0 && invState.items[editingRowIndex] && invState.items[editingRowIndex].c !== p.c);
+    if(editingRowIndex < 0 || isDifferentCodeInEdit){
       $('invPriceInput').value = String(p.s);
     }
   } else {
@@ -2273,28 +2427,86 @@ function resetEntryInputs(){
   $('prodHint').className = 'prod-hint';
   $('invAddBtn').classList.remove('editing');
   $('invAddBtnTxt').textContent = 'أضف';
+  $('cancelEditBtn').classList.remove('show');
+}
+
+function commitEntryToInvoice(newEntry){
+  if(editingRowIndex >= 0 && editingRowIndex < invState.items.length){
+    invState.items[editingRowIndex] = newEntry;
+  } else {
+    var merged = false;
+    for(var i = 0; i < invState.items.length; i++){
+      if(invState.items[i].c === newEntry.c && invState.items[i].unitPrice === newEntry.unitPrice){
+        invState.items[i].qty += newEntry.qty;
+        merged = true;
+        break;
+      }
+    }
+    if(!merged) invState.items.push(newEntry);
+  }
+  saveActiveInvoice();
+  resetEntryInputs();
+  renderInvoiceTable();
+  if(navigator.vibrate) try { navigator.vibrate(14); } catch(_){}
+  $('invCodeInput').focus();
 }
 
 function addOrUpdateInvoiceItem(){
+  clearFieldWarnings();
   var rawCode = $('invCodeInput').value.trim();
   if(!rawCode){
-    $('invCodeInput').focus();
+    showGuardAlert(
+      'أدخل كود الصنف أولاً',
+      'لا يمكن إضافة صنف بدون كتابة الكود (الباركود). اكتب الكود في الخانة العلوية أولاً.',
+      $('invCodeInput'),
+      true
+    );
     return;
   }
+
   var p = lookupProductByCodeInput(rawCode);
   var code = p ? p.c : formatCode(normBase(rawCode));
   var name = p ? p.n : ('صنف #' + code);
   var officialPrice = p ? p.s : 0;
   var buyPrice = p ? p.b : 0;
 
-  var qty = Math.max(1, Math.floor(Number($('invQtyInput').value) || 1));
-  var rawPrice = $('invPriceInput').value;
-  var unitPrice = (rawPrice !== '' && !isNaN(Number(rawPrice))) ? Math.max(0, round2(rawPrice)) : officialPrice;
-  if(!p && rawPrice === ''){
-    setStatus('err', 'الكود (' + code + ') غير مسجل في المخزون — أدخل السعر يدوياً أو تأكد من الكود.');
-    $('invPriceInput').focus();
+  var rawQtyStr = String($('invQtyInput').value || '').trim();
+  var parsedQty = Number(rawQtyStr);
+  if(!rawQtyStr || isNaN(parsedQty) || parsedQty < 1 || Math.floor(parsedQty) !== parsedQty){
+    showGuardAlert(
+      'الكمية غير صحيحة',
+      'يجب إدخال كمية صحيحة (عدد صحيح 1 على الأقل) قبل إضافة الصنف إلى الفاتورة.',
+      $('invQtyInput'),
+      true
+    );
     return;
   }
+  var qty = parsedQty;
+
+  var rawPriceStr = String($('invPriceInput').value || '').trim();
+  if(!p && rawPriceStr === ''){
+    showGuardAlert(
+      'الكود غير موجود في المخزون',
+      products.length
+        ? ('الكود (' + code + ') غير مسجل في نسخة دفتري. تأكد من رقم الكود أو أدخل السعر يدوياً للمتابعة.')
+        : 'لم يتم تحميل ملف المخزون (.dbz) بعد. حمّل الملف من القائمة الجانبية (☰) أو أدخل السعر يدوياً.',
+      $('invPriceInput'),
+      true
+    );
+    return;
+  }
+
+  var parsedPrice = Number(rawPriceStr);
+  if(rawPriceStr === '' || isNaN(parsedPrice) || parsedPrice <= 0){
+    showGuardAlert(
+      'لم تحدد سعر البيع',
+      'يجب إدخال سعر بيع صحيح أكبر من الصفر قبل إضافة الصنف إلى الفاتورة.',
+      $('invPriceInput'),
+      true
+    );
+    return;
+  }
+  var unitPrice = round2(parsedPrice);
   if(!officialPrice) officialPrice = unitPrice;
 
   var newEntry = {
@@ -2306,26 +2518,21 @@ function addOrUpdateInvoiceItem(){
     buyPrice: buyPrice
   };
 
-  if(editingRowIndex >= 0 && editingRowIndex < invState.items.length){
-    invState.items[editingRowIndex] = newEntry;
-  } else {
-    // If same code & same unitPrice already exists in table, merge quantities cleanly
-    var merged = false;
-    for(var i = 0; i < invState.items.length; i++){
-      if(invState.items[i].c === code && invState.items[i].unitPrice === unitPrice){
-        invState.items[i].qty += qty;
-        merged = true;
-        break;
-      }
-    }
-    if(!merged) invState.items.push(newEntry);
+  // Guard against accidental extra-zero typo when entered price exceeds official sale price
+  if(p && p.s > 0 && unitPrice > p.s){
+    showConfirmDialog({
+      title: 'السعر أعلى من سعر البيع الرسمي',
+      message: 'السعر المُدخل (' + fmt(unitPrice) + ') أكبر من سعر البيع المسجل لهذا الصنف (' + fmt(p.s) + '). هل تريد الإضافة بهذا السعر؟',
+      yesText: 'نعم، أضف',
+      noText: 'تعديل السعر',
+      primary: true,
+      onConfirm: function(){ commitEntryToInvoice(newEntry); },
+      onCancel: function(){ triggerFieldWarn($('invPriceInput'), true); }
+    });
+    return;
   }
 
-  saveActiveInvoice();
-  resetEntryInputs();
-  renderInvoiceTable();
-  if(navigator.vibrate) try { navigator.vibrate(14); } catch(_){}
-  $('invCodeInput').focus();
+  commitEntryToInvoice(newEntry);
 }
 
 function renderInvoiceTable(){
@@ -2367,11 +2574,11 @@ function openRowActionModal(idx){
   var it = invState.items[idx];
   $('rowActionSub').innerHTML = esc(it.c) + ' — ' + esc(it.name) + '<small>الكمية: ' + fmt(it.qty) + ' · السعر: ' + fmt(it.unitPrice) + '</small>';
   $('rowActionModal').classList.add('open');
-  document.body.classList.add('modal-open');
+  syncModalBodyLock();
 }
 function closeRowActionModal(){
   $('rowActionModal').classList.remove('open');
-  document.body.classList.remove('modal-open');
+  syncModalBodyLock();
 }
 $('invTbody').addEventListener('click', function(e){
   var tr = e.target.closest('tr[data-ridx]');
@@ -2403,6 +2610,7 @@ $('rmEditBtn').onclick = function(){
     $('prodHint').textContent = it.name + (it.officialPrice ? (' (' + fmt(it.officialPrice) + ')') : '');
     $('invAddBtn').classList.add('editing');
     $('invAddBtnTxt').textContent = 'تحديث';
+    $('cancelEditBtn').classList.add('show');
     renderInvoiceTable();
     closeRowActionModal();
     $('invQtyInput').focus();
@@ -2451,38 +2659,78 @@ function updateInvoiceCounterUI(){
   if(fTxt) fTxt.textContent = 'تصفير عداد الفواتير (التالي: ' + info.seq + ')';
 }
 function resetInvoiceCounter(){
-  if(!confirm('هل تريد تصفير عداد الفواتير؟ ستبدأ الفاتورة القادمة من رقم 1.')) return;
-  try {
-    localStorage.removeItem(INV_SEQ_KEY);
-    localStorage.removeItem('pp_inv_seq_v1');
-  } catch(_){}
-  updateInvoiceCounterUI();
-  switchView('invoice');
-  setStatus('ok', 'تم تصفير عداد الفواتير — الفاتورة القادمة ستبدأ من رقم 1.');
+  if(peekNextInvoiceSeq().seq === 1){
+    showGuardAlert(
+      'العداد مصفّر بالفعل',
+      'رقم الفاتورة القادمة هو 1 بالفعل ولا يحتاج إلى تصفير.',
+      null,
+      false
+    );
+    return;
+  }
+  showConfirmDialog({
+    title: 'تصفير عداد الفواتير',
+    message: 'هل تريد تصفير عداد الفواتير؟ ستبدأ الفاتورة القادمة من رقم 1.',
+    yesText: 'تصفير',
+    noText: 'إلغاء',
+    onConfirm: function(){
+      try {
+        localStorage.removeItem(INV_SEQ_KEY);
+        localStorage.removeItem('pp_inv_seq_v1');
+      } catch(_){}
+      updateInvoiceCounterUI();
+      switchView('invoice');
+      setStatus('ok', 'تم تصفير عداد الفواتير — الفاتورة القادمة ستبدأ من رقم 1.');
+    }
+  });
 }
 
 function markInvoicePaid(){
+  clearFieldWarnings();
   if(!invState.items.length){
-    setStatus('err', 'أضف صنفاً واحداً على الأقل قبل الضغط على تم الدفع.');
-    $('invCodeInput').focus();
+    showGuardAlert(
+      'الفاتورة فارغة',
+      'لا يمكن إتمام الدفع والفاتورة فارغة. أضف صنفاً واحداً على الأقل أولاً.',
+      $('invCodeInput'),
+      true
+    );
     return;
   }
+  if(editingRowIndex >= 0){
+    showGuardAlert(
+      'يوجد صنف قيد التعديل',
+      'اضغط على زر «تحديث» لحفظ تعديل الصنف الحالي أولاً قبل إتمام الدفع.',
+      $('invAddBtn'),
+      true
+    );
+    return;
+  }
+  if(PAY_METHODS.indexOf(invState.paymentMethod) < 0){
+    showGuardAlert(
+      'لم تختر طريقة الدفع',
+      'لا يمكن إتمام الدفع بدون تحديد وسيلة الدفع. اختر (كاش، بنكيلي، السداد، أو مصرفي) من الأعلى أولاً.',
+      $('payTopRow'),
+      false
+    );
+    return;
+  }
+
   var now = new Date();
   var info = commitInvoiceSeq();
   var timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   var m = computeInvoiceMetrics(invState.items);
 
-  var namesPreview = m.lines.slice(0, 3).map(function(ln){
+  var namesPreview = m.lines.map(function(ln){
     return ln.p.n + (ln.item.qty > 1 ? (' ×' + ln.item.qty) : '');
   }).join(' ، ');
-  if(m.lines.length > 3) namesPreview += ' (+' + (m.lines.length - 3) + ')';
 
+  var chosenPay = invState.paymentMethod;
   var savedRecord = {
     id: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
     num: String(info.seq),
     date: info.date,
     time: timeStr,
-    paymentMethod: invState.paymentMethod || 'كاش',
+    paymentMethod: chosenPay,
     items: invState.items.map(function(it){
       return {
         c: it.c, name: it.name, qty: it.qty,
@@ -2499,14 +2747,14 @@ function markInvoicePaid(){
   savedInvoices.unshift(savedRecord);
   saveSavedInvoices();
 
-  // Reset active invoice immediately for the next customer
-  invState = { items: [], paymentMethod: 'كاش' };
+  // Reset active invoice immediately with NO payment method pre-selected
+  invState = { items: [], paymentMethod: '' };
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
   renderInvoiceTable();
   updateInvoiceCounterUI();
-  setStatus('ok', 'تم حفظ الفاتورة #' + savedRecord.num + ' (' + fmt(savedRecord.netTotal) + ' · ' + savedRecord.paymentMethod + ') في الفواتير المحفوظة.');
+  setStatus('ok', 'تم حفظ الفاتورة #' + savedRecord.num + ' (' + fmt(savedRecord.netTotal) + ' · ' + chosenPay + ') في الفواتير المحفوظة.');
   $('invCodeInput').focus();
 }
 
@@ -2540,10 +2788,11 @@ function shareSavedInvoicePdf(invId){
     return;
   }
 
-  // Automatically strike through / mark as shared
-  rec.shared = true;
-  saveSavedInvoices();
-  renderSavedInvoicesPage();
+  function markSharedNow(){
+    rec.shared = true;
+    saveSavedInvoices();
+    renderSavedInvoicesPage();
+  }
 
   var canNativeShare = false;
   try {
@@ -2555,12 +2804,16 @@ function shareSavedInvoicePdf(invId){
       files: [pdfFile],
       title: 'فاتورة #' + rec.num,
       text: 'فاتورة #' + rec.num + ' — ' + fmt(rec.netTotal)
+    }).then(function(){
+      markSharedNow();
     }).catch(function(err){
       if(err && err.name === 'AbortError') return;
+      markSharedNow();
       downloadBlobFile(pdfFile);
       setStatus('ok', 'تم تحميل ' + pdfFile.name + ' — أرفقه في واتساب.');
     });
   } else {
+    markSharedNow();
     downloadBlobFile(pdfFile);
     setStatus('ok', 'تم تحميل ' + pdfFile.name + ' — أرفقه في واتساب.');
   }
@@ -2576,17 +2829,26 @@ function openSavedPdfDownloadModal(invId){
   inp.value = defBase;
   $('pdfNamePreview').textContent = sanitizePdfFileName(defBase, defBase);
   $('pdfNameModal').classList.add('open');
-  document.body.classList.add('modal-open');
+  syncModalBodyLock();
   setTimeout(function(){ inp.focus(); inp.select(); }, 40);
 }
 function closePdfNameModal(){
   $('pdfNameModal').classList.remove('open');
-  document.body.classList.remove('modal-open');
+  syncModalBodyLock();
   pendingDownloadInvId = null;
 }
 async function confirmPdfDownload(){
   var rec = getSavedInvoiceById(pendingDownloadInvId);
   if(!rec){ closePdfNameModal(); return; }
+  if(!$('pdfNameInput').value.trim()){
+    showGuardAlert(
+      'اسم الملف مطلوب',
+      'اكتب اسماً لملف الفاتورة قبل الضغط على تحميل.',
+      $('pdfNameInput'),
+      true
+    );
+    return;
+  }
   var btn = $('confirmPdfDlBtn');
   var prevTxt = btn.textContent;
   try {
@@ -2630,7 +2892,7 @@ function renderSavedInvoicesPage(){
       + '<div class="s-top">'
       +   '<div class="s-num-grp">'
       +     '<span class="s-num">فاتورة #' + esc(rec.num) + '</span>'
-      +     '<span class="s-pay-tag">' + esc(rec.paymentMethod || 'كاش') + '</span>'
+      +     (rec.paymentMethod ? ('<span class="s-pay-tag">' + esc(rec.paymentMethod) + '</span>') : '')
       +     (rec.shared ? '<span class="s-shared-badge">✓ تمت المشاركة</span>' : '')
       +   '</div>'
       +   '<span class="s-time">' + esc(rec.date) + ' · ' + esc(rec.time) + '</span>'
@@ -2671,18 +2933,32 @@ $('savedList').addEventListener('click', function(e){
       renderSavedInvoicesPage();
     }
   } else if(act === 'del'){
-    if(!confirm('هل تريد حذف هذه الفاتورة المحفوظة؟')) return;
-    savedInvoices = savedInvoices.filter(function(x){ return x.id !== sid; });
-    saveSavedInvoices();
-    renderSavedInvoicesPage();
+    showConfirmDialog({
+      title: 'حذف الفاتورة المحفوظة',
+      message: 'هل تريد حذف هذه الفاتورة المحفوظة نهائياً؟',
+      yesText: 'حذف',
+      noText: 'إلغاء',
+      onConfirm: function(){
+        savedInvoices = savedInvoices.filter(function(x){ return x.id !== sid; });
+        saveSavedInvoices();
+        renderSavedInvoicesPage();
+      }
+    });
   }
 });
 
 $('cleanSharedBtn').onclick = function(){
-  if(!confirm('هل تريد حذف جميع الفواتير المشطوبة (التي تمت مشاركتها)؟')) return;
-  savedInvoices = savedInvoices.filter(function(x){ return !x.shared; });
-  saveSavedInvoices();
-  renderSavedInvoicesPage();
+  showConfirmDialog({
+    title: 'حذف الفواتير المشطوبة',
+    message: 'هل تريد حذف جميع الفواتير المشطوبة (التي تمت مشاركتها)؟',
+    yesText: 'حذف الكل',
+    noText: 'إلغاء',
+    onConfirm: function(){
+      savedInvoices = savedInvoices.filter(function(x){ return !x.shared; });
+      saveSavedInvoices();
+      renderSavedInvoicesPage();
+    }
+  });
 };
 
 /* ===================== HELD INVOICES ("تعليق") ===================== */
@@ -2718,8 +2994,23 @@ function updateSidebarBadges(){
 }
 
 function holdCurrentInvoice(){
+  clearFieldWarnings();
   if(!invState.items.length){
-    setStatus('err', 'الفاتورة فارغة — لا يوجد ما يتم تعليقه.');
+    showGuardAlert(
+      'لا يمكن تعليق فاتورة فارغة',
+      'أضف صنفاً واحداً على الأقل إلى الفاتورة قبل الضغط على زر تعليق.',
+      $('invCodeInput'),
+      true
+    );
+    return;
+  }
+  if(editingRowIndex >= 0){
+    showGuardAlert(
+      'يوجد صنف قيد التعديل',
+      'اضغط على «تحديث» لحفظ تعديل الصنف الحالي أو «✕» لإلغائه قبل تعليق الفاتورة.',
+      $('invAddBtn'),
+      true
+    );
     return;
   }
   var m = computeInvoiceMetrics(invState.items);
@@ -2734,7 +3025,7 @@ function holdCurrentInvoice(){
     id: 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
     label: 'فاتورة معلّقة #' + (heldInvoices.length + 1),
     items: invState.items.slice(),
-    paymentMethod: invState.paymentMethod || 'كاش',
+    paymentMethod: PAY_METHODS.indexOf(invState.paymentMethod) >= 0 ? invState.paymentMethod : '',
     netTotal: m.netTotal,
     totalUnits: m.totalUnits,
     itemCount: m.lines.length,
@@ -2743,7 +3034,7 @@ function holdCurrentInvoice(){
   });
   saveHeldInvoices();
 
-  invState = { items: [], paymentMethod: 'كاش' };
+  invState = { items: [], paymentMethod: '' };
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
@@ -2770,7 +3061,7 @@ function resumeHeldInvoice(heldId){
       id: 'h_' + Date.now() + '_swap',
       label: 'فاتورة معلّقة #' + (heldInvoices.length + 1),
       items: invState.items.slice(),
-      paymentMethod: invState.paymentMethod || 'كاش',
+      paymentMethod: PAY_METHODS.indexOf(invState.paymentMethod) >= 0 ? invState.paymentMethod : '',
       netTotal: mCur.netTotal,
       totalUnits: mCur.totalUnits,
       itemCount: mCur.lines.length,
@@ -2792,7 +3083,7 @@ function resumeHeldInvoice(heldId){
         buyPrice: p ? p.b : round2(it.buyPrice || 0)
       };
     }),
-    paymentMethod: PAY_METHODS.indexOf(target.paymentMethod) >= 0 ? target.paymentMethod : 'كاش'
+    paymentMethod: PAY_METHODS.indexOf(target.paymentMethod) >= 0 ? target.paymentMethod : ''
   };
   saveActiveInvoice();
   paintPaymentButtons();
@@ -2811,10 +3102,11 @@ function renderHeldPage(){
   var h = [];
   for(var i = 0; i < heldInvoices.length; i++){
     var inv = heldInvoices[i];
+    var payTag = inv.paymentMethod ? (' · <small style="color:var(--pri2)">' + esc(inv.paymentMethod) + '</small>') : '';
     h.push(
       '<article class="h-card" data-hid="' + esc(inv.id) + '">'
       + '<div class="h-top">'
-      +   '<span class="h-title">' + esc(inv.label) + ' · <small style="color:var(--pri2)">' + esc(inv.paymentMethod || 'كاش') + '</small></span>'
+      +   '<span class="h-title">' + esc(inv.label) + payTag + '</span>'
       +   '<span class="h-time">' + esc(inv.heldAt || '') + '</span>'
       + '</div>'
       + '<div class="h-preview">' + esc(inv.preview || '') + '</div>'
@@ -2840,10 +3132,17 @@ $('heldList').addEventListener('click', function(e){
   var act = btn.getAttribute('data-hact');
   if(act === 'resume') resumeHeldInvoice(hid);
   else if(act === 'del'){
-    if(!confirm('هل تريد حذف هذه الفاتورة المعلّقة؟')) return;
-    heldInvoices = heldInvoices.filter(function(x){ return x.id !== hid; });
-    saveHeldInvoices();
-    renderHeldPage();
+    showConfirmDialog({
+      title: 'حذف الفاتورة المعلّقة',
+      message: 'هل تريد حذف هذه الفاتورة المعلّقة؟',
+      yesText: 'حذف',
+      noText: 'إلغاء',
+      onConfirm: function(){
+        heldInvoices = heldInvoices.filter(function(x){ return x.id !== hid; });
+        saveHeldInvoices();
+        renderHeldPage();
+      }
+    });
   }
 });
 
@@ -3049,20 +3348,44 @@ $('payTopRow').addEventListener('click', function(e){
   var btn = e.target.closest('.pay-box-btn[data-pay]');
   if(!btn) return;
   invState.paymentMethod = btn.getAttribute('data-pay');
+  $('payTopRow').classList.remove('field-warn');
   saveActiveInvoice();
   paintPaymentButtons();
 });
 
 /* Invoice Form Inputs & Enter Navigation */
-$('invCodeInput').addEventListener('input', handleCodeInputChange);
+$('invCodeInput').addEventListener('input', function(){
+  $('invCodeInput').classList.remove('field-warn');
+  handleCodeInputChange();
+});
+$('invQtyInput').addEventListener('input', function(){
+  $('invQtyInput').classList.remove('field-warn');
+  var p = lookupProductByCodeInput($('invCodeInput').value);
+  if(p) updateProductHintWithStock(p);
+});
+$('invPriceInput').addEventListener('input', function(){
+  $('invPriceInput').classList.remove('field-warn');
+});
+
 $('invCodeInput').addEventListener('keydown', function(e){
   if(e.key !== 'Enter') return;
   e.preventDefault();
   var val = $('invCodeInput').value.trim();
-  if(!val) return;
+  if(!val){
+    showGuardAlert(
+      'أدخل كود الصنف أولاً',
+      'اكتب رقم الكود (الباركود) في هذه الخانة قبل الانتقال.',
+      $('invCodeInput'),
+      true
+    );
+    return;
+  }
   var p = lookupProductByCodeInput(val);
   if(p){
-    $('invPriceInput').value = String(p.s);
+    var isDifferentCodeInEdit = (editingRowIndex >= 0 && invState.items[editingRowIndex] && invState.items[editingRowIndex].c !== p.c);
+    if(editingRowIndex < 0 || isDifferentCodeInEdit){
+      $('invPriceInput').value = String(p.s);
+    }
     $('invQtyInput').focus();
     $('invQtyInput').select();
   } else {
@@ -3072,6 +3395,17 @@ $('invCodeInput').addEventListener('keydown', function(e){
 $('invQtyInput').addEventListener('keydown', function(e){
   if(e.key === 'Enter'){
     e.preventDefault();
+    var rawQtyStr = String($('invQtyInput').value || '').trim();
+    var parsedQty = Number(rawQtyStr);
+    if(!rawQtyStr || isNaN(parsedQty) || parsedQty < 1 || Math.floor(parsedQty) !== parsedQty){
+      showGuardAlert(
+        'الكمية غير صحيحة',
+        'أدخل كمية صحيحة (عدد صحيح 1 على الأقل) قبل الانتقال.',
+        $('invQtyInput'),
+        true
+      );
+      return;
+    }
     $('invPriceInput').focus();
     $('invPriceInput').select();
   }
@@ -3083,25 +3417,39 @@ $('invPriceInput').addEventListener('keydown', function(e){
   }
 });
 $('invAddBtn').onclick = addOrUpdateInvoiceItem;
+$('cancelEditBtn').onclick = function(){
+  clearFieldWarnings();
+  resetEntryInputs();
+  renderInvoiceTable();
+  $('invCodeInput').focus();
+};
 
 /* Bottom Invoice Buttons */
 $('markPaidBtn').onclick = markInvoicePaid;
 $('holdInvBtn').onclick = holdCurrentInvoice;
 
 function openClearInvModal(){
-  if(!invState.items.length) return;
+  if(!invState.items.length){
+    showGuardAlert(
+      'الفاتورة فارغة بالفعل',
+      'لا توجد أصناف في الجدول لمسحها.',
+      $('invCodeInput'),
+      true
+    );
+    return;
+  }
   $('clearInvModal').classList.add('open');
-  document.body.classList.add('modal-open');
+  syncModalBodyLock();
 }
 function closeClearInvModal(){
   $('clearInvModal').classList.remove('open');
-  document.body.classList.remove('modal-open');
+  syncModalBodyLock();
 }
 $('clearInvBtn').onclick = openClearInvModal;
 $('cancelClearInvBtn').onclick = closeClearInvModal;
 $('confirmClearInvBtn').onclick = function(){
   closeClearInvModal();
-  invState = { items: [], paymentMethod: 'كاش' };
+  invState = { items: [], paymentMethod: '' };
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
@@ -3147,7 +3495,9 @@ $('file').addEventListener('change', async function(e){
     handleCodeInputChange();
     if(activeView === 'search') renderSearchPage(true);
   } catch(err){
-    setStatus('err', (err && err.message) ? err.message : 'تعذّر قراءة ملف النسخة الاحتياطية.');
+    var errMsg = (err && err.message) ? err.message : 'تعذّر قراءة ملف النسخة الاحتياطية.';
+    setStatus('', '');
+    showGuardAlert('تعذّر تحميل الملف', errMsg, null, false);
   } finally {
     input.value = '';
   }
@@ -3155,12 +3505,19 @@ $('file').addEventListener('change', async function(e){
 
 $('resetInvBtn').onclick = resetInvoiceCounter;
 
-$('reset').onclick = async function(){
-  if(!confirm('هل تريد مسح قائمة المنتجات المحفوظة من هذا الجهاز؟')) return;
-  await storageClear();
-  setData([], '', '');
-  switchView('invoice');
-  setStatus('info', 'تم مسح البيانات المحلية من هذا الجهاز.');
+$('reset').onclick = function(){
+  showConfirmDialog({
+    title: 'مسح البيانات المحلية',
+    message: 'هل تريد مسح قائمة المنتجات المحفوظة من هذا الجهاز؟',
+    yesText: 'مسح البيانات',
+    noText: 'إلغاء',
+    onConfirm: async function(){
+      await storageClear();
+      setData([], '', '');
+      switchView('invoice');
+      setStatus('info', 'تم مسح البيانات المحلية من هذا الجهاز.');
+    }
+  });
 };
 
 /* PDF Name Modal */
@@ -3179,14 +3536,45 @@ $('pdfNameModal').addEventListener('click', function(e){
   if(e.target === $('pdfNameModal')) closePdfNameModal();
 });
 
+$('appConfirmYesBtn').onclick = function(){
+  var cb = confirmYesCallback;
+  closeConfirmDialog(false);
+  if(typeof cb === 'function') cb();
+};
+$('appConfirmNoBtn').onclick = function(){ closeConfirmDialog(true); };
+$('appConfirmModal').addEventListener('click', function(e){
+  if(e.target === $('appConfirmModal')) closeConfirmDialog(true);
+});
+
+$('guardAlertOkBtn').onclick = closeGuardAlert;
+$('guardAlertModal').addEventListener('click', function(e){
+  if(e.target === $('guardAlertModal')) closeGuardAlert();
+});
+
 document.addEventListener('keydown', function(e){
+  if($('guardAlertModal').classList.contains('open')){
+    if(e.key === 'Escape' || e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeGuardAlert();
+    }
+    return;
+  }
+  if($('appConfirmModal').classList.contains('open')){
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeConfirmDialog(true);
+    }
+    return;
+  }
   if(e.key !== 'Escape') return;
   if($('rowActionModal').classList.contains('open')) closeRowActionModal();
   else if($('clearInvModal').classList.contains('open')) closeClearInvModal();
   else if($('pdfNameModal').classList.contains('open')) closePdfNameModal();
   else if($('sidebar').classList.contains('open')) closeSidebar();
   else if(activeView !== 'invoice') switchView('invoice');
-});
+}, true);
 
 async function init(){
   loadSavedInvoices();

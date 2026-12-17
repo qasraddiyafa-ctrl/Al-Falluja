@@ -1,5 +1,5 @@
-const CACHE = 'qasr-aldiyafa-dbz-v5.1-r2';
-const PRECACHE = ['./font-regular.ttf', './font-bold.ttf', './manifest.json', './icon-192.png'];
+const CACHE = 'qasr-aldiyafa-dbz-v5.2-r2';
+const PRECACHE = ['./', './index.html', './font-regular.ttf', './font-bold.ttf', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
