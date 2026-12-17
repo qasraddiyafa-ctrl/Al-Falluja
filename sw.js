@@ -1,4 +1,4 @@
-const CACHE = 'qasr-aldiyafa-dbz-v5.0-r3';
+const CACHE = 'qasr-aldiyafa-dbz-v5.1-r2';
 const PRECACHE = ['./font-regular.ttf', './font-bold.ttf', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', (event) => {
