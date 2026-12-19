@@ -253,10 +253,57 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:4
   background:var(--tblhd);border:1.5px solid var(--pri);border-radius:8px;overflow:hidden;
   font-weight:800;font-size:13px;color:var(--tx)
 }
-.tot-cell{padding:7px 8px;display:flex;align-items:center;justify-content:center;border-left:1.5px solid var(--pri)}
+.tot-cell{padding:6px 8px;display:flex;align-items:center;justify-content:center;border-left:1.5px solid var(--pri)}
 .tot-cell:last-child{border-left:0}
 .tot-lbl{font-size:13.5px}
 .tot-qty,.tot-amt{direction:ltr;font-size:13.5px;color:var(--pri2)}
+
+/* Global Invoice Discount + Live Net Profit Row (Directly above Paid/Hold/Clear buttons) */
+.disc-profit-grid{
+  flex:none;display:grid;grid-template-columns:1.15fr 1fr;gap:6px;align-items:stretch
+}
+.inv-discount-row{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;
+  background:var(--card);border:1.5px solid var(--pri);border-radius:8px;
+  padding:3px 7px 3px 3px;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease
+}
+.inv-discount-row.field-warn{border-color:var(--err)!important;background:var(--errbg)!important;box-shadow:0 0 0 3px rgba(180,35,24,.16)!important;animation:shakeWarn .34s ease}
+.inv-discount-row.field-amber{border-color:var(--buybd)!important;background:var(--buybg)!important}
+.disc-lbl{font-size:11.5px;font-weight:800;color:var(--tx);white-space:nowrap}
+.disc-input{
+  width:74px;flex:none;height:28px;padding:0 5px;border-radius:7px;
+  border:1px solid var(--bd);background:var(--bg);color:var(--tx);
+  font:inherit;font-size:13px;font-weight:800;outline:none;
+  direction:ltr;text-align:center;transition:border-color .14s ease,background .14s ease
+}
+.disc-input:focus{border-color:var(--pri);background:var(--card)}
+.disc-input::placeholder{color:var(--mut);font-weight:600;font-size:11.5px}
+
+.inv-profit-box{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;
+  background:var(--card);border:1.5px solid var(--bd);border-radius:8px;
+  padding:3px 7px 3px 4px;transition:border-color .18s ease,background .18s ease
+}
+.inv-profit-box.profitable{background:var(--okbg);border-color:var(--okbd)}
+.inv-profit-box.zero-profit{background:var(--buybg);border-color:var(--buybd)}
+.inv-profit-box.loss-profit{background:var(--errbg);border-color:var(--err);animation:shakeWarn .34s ease}
+.profit-lbl-grp{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.profit-lbl{font-size:11.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.inv-profit-box.profitable .profit-lbl{color:var(--ok)}
+.inv-profit-box.zero-profit .profit-lbl{color:var(--buy)}
+.inv-profit-box.loss-profit .profit-lbl{color:var(--err)}
+.profit-tag{font-size:9.5px;font-weight:800;display:none;white-space:nowrap}
+.inv-profit-box.zero-profit .profit-tag{display:block;color:var(--buy)}
+.inv-profit-box.loss-profit .profit-tag{display:block;color:var(--err)}
+.profit-val{
+  min-width:62px;height:28px;padding:0 6px;border-radius:7px;
+  background:var(--bg);border:1px solid var(--bd);color:var(--tx);
+  font-size:13px;font-weight:800;direction:ltr;
+  display:inline-flex;align-items:center;justify-content:center;flex:none
+}
+.inv-profit-box.profitable .profit-val{background:var(--card);border-color:var(--okbd);color:var(--ok)}
+.inv-profit-box.zero-profit .profit-val{background:var(--card);border-color:var(--buybd);color:var(--buy)}
+.inv-profit-box.loss-profit .profit-val{background:var(--card);border-color:var(--errbd);color:var(--err)}
 
 /* Bottom Action Row: تم الدفع + تعليق + مسح */
 .inv-bottom-actions{display:grid;grid-template-columns:1.4fr .85fr .65fr;gap:6px;margin-top:1px}
@@ -493,7 +540,7 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
  </div>
  <div class="side-foot">
   <span>Developed by Khaled</span>
-  <span class="ver-pill">Version 5.2</span>
+  <span class="ver-pill">Version 5.3</span>
  </div>
 </aside>
 
@@ -576,6 +623,21 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
    <div class="tot-cell tot-amt" id="invTotalNet">0</div>
   </div>
 
+  <!-- Global Invoice Discount + Live Net Profit Strip (Directly above Paid / Hold / Clear) -->
+  <div class="disc-profit-grid">
+   <div class="inv-discount-row" id="invDiscountRow">
+    <label class="disc-lbl" for="invGlobalDiscInput">خصم على الفاتورة</label>
+    <input class="disc-input" id="invGlobalDiscInput" type="number" inputmode="decimal" min="0" placeholder="0">
+   </div>
+   <div class="inv-profit-box" id="invProfitBox" title="إجمالي صافي ربحك من هذه الفاتورة">
+    <div class="profit-lbl-grp">
+     <span class="profit-lbl">صافي الربح</span>
+     <span class="profit-tag" id="invProfitTag"></span>
+    </div>
+    <span class="profit-val" id="invTotalProfit">0</span>
+   </div>
+  </div>
+
   <!-- Bottom Actions: تم الدفع + تعليق + مسح -->
   <div class="inv-bottom-actions">
    <button type="button" class="btn-paid" id="markPaidBtn">✓ تم الدفع</button>
@@ -639,7 +701,7 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
    <div class="about-meta" id="meta">لم يتم تحميل أي نسخة احتياطية على هذا الجهاز بعد.</div>
    <div class="about-credit">
     <span class="about-dev"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Developed by Khaled</span>
-    <span class="about-ver">Version 5.2</span>
+    <span class="about-ver">Version 5.3</span>
    </div>
    <div class="about-actions">
     <button class="about-btn" id="resetInvBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetInvTxt">تصفير عداد الفواتير (التالي: 1)</span></button>
@@ -719,7 +781,7 @@ mark{background:#fde68a;color:#000;border-radius:2px;padding:0 1px}
 'use strict';
 
 /* ===================== CONFIG ===================== */
-var APP_VERSION = "Version 5.2";
+var APP_VERSION = "Version 5.3";
 var DBZ_MAGIC = "DFTBKDBZ";
 var STORAGE_KEY = "pp_dbz_v2";
 var ACTIVE_INV_KEY = "pp_active_inv_v5";
@@ -742,7 +804,7 @@ var searchTimer = null;
 var cachedBrotli = null;
 
 // Current invoice state: paymentMethod starts empty ('') so employee MUST explicitly choose one
-var invState = { items: [], paymentMethod: '' };
+var invState = { items: [], paymentMethod: '', globalDiscount: 0 };
 var editingRowIndex = -1;
 var selectedModalRowIndex = -1;
 var savedInvoices = [];
@@ -1952,7 +2014,7 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
   var TW = pdf.W - M * 2; // 539.28 pt
   var FOOTER_LIMIT = pdf.H - 44;
 
-  /* Clean, crisp white & black customer-safe invoice style (ZERO purchase price, ZERO profit) */
+  /* Clean, crisp white & black customer-safe invoice style (ZERO discount info, ZERO purchase price, ZERO profit) */
   var C_INK    = '#111827';
   var C_MUTED  = '#475569';
   var C_LINE   = '#334155';
@@ -1961,15 +2023,53 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
   var C_WHITE  = '#ffffff';
 
   var payStr = (payMethodOverride !== undefined ? payMethodOverride : (invState.paymentMethod || '')).trim();
-  var headerTitle = payStr ? ('فاتورة مبيعات - ' + payStr) : 'فاتورة مبيعات';
+  var payDisplay = payStr || '—';
+
+  /* Prepare customer-safe line amounts: if a global invoice discount was applied, absorb it cleanly into line totals so NO discount row/column ever appears on the customer PDF */
+  var pdfLines = [];
+  var subNet = m.subNet !== undefined ? m.subNet : m.netTotal;
+  var finalNet = m.netTotal;
+  var globalDisc = Math.max(0, round2(subNet - finalNet));
+
+  if(globalDisc > 0 && subNet > 0 && m.lines.length > 0){
+    var allocatedDisc = 0;
+    for(var li = 0; li < m.lines.length; li++){
+      var origLn = m.lines[li];
+      var share = (li === m.lines.length - 1)
+        ? round2(globalDisc - allocatedDisc)
+        : round2(globalDisc * (origLn.lineNet / subNet));
+      if(share > origLn.lineNet) share = origLn.lineNet;
+      allocatedDisc = round2(allocatedDisc + share);
+      var effNet = Math.max(0, round2(origLn.lineNet - share));
+      var effUnit = origLn.item.qty > 0 ? round2(effNet / origLn.item.qty) : effNet;
+      pdfLines.push({
+        code: origLn.p.c,
+        name: origLn.p.n,
+        qty: origLn.item.qty,
+        unitPrice: effUnit,
+        lineNet: effNet
+      });
+    }
+  } else {
+    for(var lj = 0; lj < m.lines.length; lj++){
+      var ln0 = m.lines[lj];
+      pdfLines.push({
+        code: ln0.p.c,
+        name: ln0.p.n,
+        qty: ln0.item.qty,
+        unitPrice: ln0.unitPrice,
+        lineNet: ln0.lineNet
+      });
+    }
+  }
 
   /* 5 Clean Columns matching the table: الكود | الصنف | الكمية | السعر | الإجمالي */
   var colDefs = [
-    { lbl: 'الكود',     w: 76.0,  align: 'center', dir: 'ltr' },
+    { lbl: 'الكود',     w: 76.0,   align: 'center', dir: 'ltr' },
     { lbl: 'الصنف',     w: 229.28, align: 'right',  dir: 'rtl' },
-    { lbl: 'الكمية',    w: 56.0,  align: 'center', dir: 'ltr' },
-    { lbl: 'السعر',     w: 84.0,  align: 'center', dir: 'ltr' },
-    { lbl: 'الإجمالي',  w: 94.0,  align: 'center', dir: 'ltr' }
+    { lbl: 'الكمية',    w: 56.0,   align: 'center', dir: 'ltr' },
+    { lbl: 'السعر',     w: 84.0,   align: 'center', dir: 'ltr' },
+    { lbl: 'الإجمالي',  w: 94.0,   align: 'center', dir: 'ltr' }
   ];
   var cx = pdf.W - M;
   for(var ci = 0; ci < colDefs.length; ci++){
@@ -1984,23 +2084,30 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
   function drawHeader(isFirst){
     pdf.newPage();
     if(isFirst){
-      /* Right: Store Name & Invoice Number */
-      pdf.text('قصر الضيافة', pdf.W - M, 34, 14, C_INK, true, 'right', 'rtl');
-      pdf.text('الرقم: ' + inv.num, pdf.W - M, 55, 11, C_INK, true, 'right', 'rtl');
+      /* Top-Right: Store Full Name + Location Description + Invoice Number */
+      pdf.text('قصر الضيافة للأواني المنزلية', pdf.W - M, 26, 13.2, C_INK, true, 'right', 'rtl');
+      pdf.text('الفلوجة قرب دبو المهدي', pdf.W - M, 44, 8.8, C_MUTED, false, 'right', 'rtl');
+      pdf.text('رقم الفاتورة: ' + inv.num, pdf.W - M, 61, 10.2, C_INK, true, 'right', 'rtl');
 
-      /* Center: Invoice Type + Payment Method & Date */
-      pdf.text(headerTitle, pdf.W / 2, 34, 13, C_INK, true, 'center', 'rtl');
-      pdf.text(inv.date, pdf.W / 2, 55, 10.5, C_INK, true, 'center', 'ltr');
+      /* Top-Center: Invoice Title + Prominent Payment Method Pill */
+      pdf.text('فاتورة مبيعات', pdf.W / 2, 29, 13.5, C_INK, true, 'center', 'rtl');
+      var payBadgeTxt = 'وسيلة الدفع: ' + payDisplay;
+      var badgeW = Math.max(122, pdf.measure(payBadgeTxt, 9.5, true, 'rtl') + 22);
+      var badgeX = (pdf.W - badgeW) / 2;
+      pdf.fillRect(badgeX, 44, badgeW, 20, C_SOFT);
+      pdf.strokeRect(badgeX, 44, badgeW, 20, C_LINE, 0.65);
+      pdf.text(payBadgeTxt, pdf.W / 2, 54, 9.5, C_INK, true, 'center', 'rtl');
 
-      /* Left: Time */
-      pdf.text('الوقت: ' + inv.time, M, 55, 9.5, C_MUTED, false, 'left', 'rtl');
+      /* Top-Left: Single Time & Date Block ("الوقت" above thin "YYYY-MM-DD  HH:MM") */
+      pdf.text('الوقت', M, 31, 9.0, C_MUTED, false, 'left', 'rtl');
+      pdf.text(inv.date + '  ' + inv.time, M, 49, 8.5, C_MUTED, false, 'left', 'ltr');
 
       /* Clean horizontal divider line */
-      pdf.line(M, 72, pdf.W - M, 72, C_LINE, 0.9);
-      y = 84;
+      pdf.line(M, 76, pdf.W - M, 76, C_LINE, 0.9);
+      y = 86;
     } else {
-      pdf.text(headerTitle + ' · رقم ' + inv.num + ' (تابع)', pdf.W - M, 30, 11, C_INK, true, 'right', 'rtl');
-      pdf.text(inv.date, M, 30, 9.5, C_MUTED, false, 'left', 'ltr');
+      pdf.text('قصر الضيافة للأواني المنزلية · رقم الفاتورة: ' + inv.num + ' (تابع)', pdf.W - M, 30, 10.5, C_INK, true, 'right', 'rtl');
+      pdf.text('وسيلة الدفع: ' + payDisplay, M, 30, 9.2, C_MUTED, true, 'left', 'rtl');
       pdf.line(M, 44, pdf.W - M, 44, C_LINE, 0.8);
       y = 54;
     }
@@ -2022,10 +2129,9 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
   drawHeader(true);
   drawTableHeader();
 
-  for(var idx = 0; idx < m.lines.length; idx++){
-    var ln = m.lines[idx];
-    var p = ln.p;
-    var nameLines = pdf.wrap(p.n, colDefs[1].w - 14, 9.6, true, 'rtl', 3);
+  for(var idx = 0; idx < pdfLines.length; idx++){
+    var ln = pdfLines[idx];
+    var nameLines = pdf.wrap(ln.name, colDefs[1].w - 14, 9.6, true, 'rtl', 3);
     var rowH = Math.max(24, 10 + nameLines.length * 13.5);
 
     if(y + rowH > FOOTER_LIMIT){
@@ -2040,7 +2146,7 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
     }
 
     var midY = y + rowH / 2;
-    var codeStrPdf = String(p.c);
+    var codeStrPdf = String(ln.code);
     var codeFontSz = codeStrPdf.length > 9 ? 7.6 : (codeStrPdf.length > 6 ? 8.5 : 9.5);
     pdf.text(codeStrPdf, colDefs[0].xM, midY, codeFontSz, C_INK, true, 'center', 'ltr');
 
@@ -2049,16 +2155,16 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
       pdf.text(nameLines[nl], colDefs[1].xR - 7, startNY + nl * 13.5, 9.6, C_INK, true, 'right', 'rtl');
     }
 
-    pdf.text(fmt(ln.item.qty), colDefs[2].xM, midY, 9.8, C_INK, true, 'center', 'ltr');
+    pdf.text(fmt(ln.qty), colDefs[2].xM, midY, 9.8, C_INK, true, 'center', 'ltr');
     pdf.text(fmt(ln.unitPrice), colDefs[3].xM, midY, 9.8, C_INK, true, 'center', 'ltr');
     pdf.text(fmt(ln.lineNet), colDefs[4].xM, midY, 10, C_INK, true, 'center', 'ltr');
 
     y += rowH;
   }
 
-  /* Totals row directly attached to the table bottom (like reference PDF) */
+  /* Totals row directly attached to the table bottom */
   var totRowH = 26;
-  var summaryBlockH = totRowH + 8 + 25 * 2 + 16;
+  var summaryBlockH = totRowH + 8 + 25 * 3 + 12;
   if(y + summaryBlockH > FOOTER_LIMIT){
     drawHeader(false);
   }
@@ -2071,10 +2177,10 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
 
   pdf.text('الإجمالي', (colDefs[0].xR + colDefs[1].xL) / 2, y + totRowH / 2, 10.2, C_INK, true, 'center', 'rtl');
   pdf.text(fmt(m.totalUnits), colDefs[2].xM, y + totRowH / 2, 10.2, C_INK, true, 'center', 'ltr');
-  pdf.text(fmt(m.netTotal), colDefs[4].xM, y + totRowH / 2, 10.5, C_INK, true, 'center', 'ltr');
+  pdf.text(fmt(finalNet), colDefs[4].xM, y + totRowH / 2, 10.5, C_INK, true, 'center', 'ltr');
   y += totRowH + 8;
 
-  /* Clean Left-Aligned Summary Box (Total & Payment Status — NO purchase price, NO profit) */
+  /* Clean Left-Aligned Summary Box (Total, Paid, and Payment Method — ZERO discount, ZERO cost/profit) */
   var sumRowH = 25;
   var valW = colDefs[4].w; // 94pt aligned directly under الإجمالي column
   var lblW = 145.0;
@@ -2083,22 +2189,26 @@ function renderInvoicePdfFile(m, inv, customFileName, payMethodOverride, noteOve
   /* Row 1: إجمالي الفاتورة */
   pdf.fillRect(sumX, y, valW, sumRowH, C_WHITE);
   pdf.strokeRect(sumX, y, valW, sumRowH, C_LINE, 0.65);
-  pdf.text(fmt(m.netTotal), sumX + valW / 2, y + sumRowH / 2, 10.5, C_INK, true, 'center', 'ltr');
+  pdf.text(fmt(finalNet), sumX + valW / 2, y + sumRowH / 2, 10.5, C_INK, true, 'center', 'ltr');
   pdf.text('إجمالي الفاتورة', sumX + valW + lblW - 8, y + sumRowH / 2, 10, C_INK, true, 'right', 'rtl');
   pdf.line(sumX, y + sumRowH, sumX + valW + lblW, y + sumRowH, C_LINE, 0.65);
   y += sumRowH;
 
-  /* Row 2: المدفوع (with soft mint highlight like reference PDF) */
-  var paidLabel = payStr ? ('المدفوع (' + payStr + ')') : 'المدفوع';
+  /* Row 2: المدفوع (soft mint highlight) */
   pdf.fillRect(sumX, y, valW, sumRowH, C_MINT);
   pdf.strokeRect(sumX, y, valW, sumRowH, C_LINE, 0.65);
-  pdf.text(fmt(m.netTotal), sumX + valW / 2, y + sumRowH / 2, 10.5, C_INK, true, 'center', 'ltr');
-  pdf.text(paidLabel, sumX + valW + lblW - 8, y + sumRowH / 2, 10, C_INK, true, 'right', 'rtl');
+  pdf.text(fmt(finalNet), sumX + valW / 2, y + sumRowH / 2, 10.5, C_INK, true, 'center', 'ltr');
+  pdf.text('المدفوع', sumX + valW + lblW - 8, y + sumRowH / 2, 10, C_INK, true, 'right', 'rtl');
+  pdf.line(sumX, y + sumRowH, sumX + valW + lblW, y + sumRowH, C_LINE, 0.65);
+  y += sumRowH;
+
+  /* Row 3: وسيلة الدفع (comfortable dedicated row) */
+  pdf.fillRect(sumX, y, valW, sumRowH, C_SOFT);
+  pdf.strokeRect(sumX, y, valW, sumRowH, C_LINE, 0.65);
+  pdf.text(payDisplay, sumX + valW / 2, y + sumRowH / 2, 10.2, C_INK, true, 'center', 'rtl');
+  pdf.text('وسيلة الدفع', sumX + valW + lblW - 8, y + sumRowH / 2, 10, C_INK, true, 'right', 'rtl');
   pdf.line(sumX, y + sumRowH, sumX + valW + lblW, y + sumRowH, C_LINE, 0.65);
   y += sumRowH + 8;
-
-  /* Timestamp under the summary block (just like reference PDF) */
-  pdf.text(inv.date + '  ' + inv.time, sumX, y + 6, 8.5, C_MUTED, false, 'left', 'ltr');
 
   /* Clean Bottom Footer: "Developed by Khaled" only */
   var totalPages = pdf.pageCount();
@@ -2281,7 +2391,7 @@ window.addEventListener('popstate', function(){
 });
 
 /* ===================== INVOICE CALCULATIONS (AUTO-DEDUCTION OF DISCOUNT & PURCHASE PRICE) ===================== */
-function computeInvoiceMetrics(itemsList){
+function computeInvoiceMetrics(itemsList, globalDiscountVal){
   var grossTotal = 0, itemDiscountTotal = 0, totalCost = 0, totalUnits = 0, hasZeroCost = false;
   var lines = [];
   for(var i = 0; i < itemsList.length; i++){
@@ -2316,16 +2426,22 @@ function computeInvoiceMetrics(itemsList){
       lineProfit: lineProfit
     });
   }
+  var subNet = round2(grossTotal - itemDiscountTotal);
+  var rawG = globalDiscountVal !== undefined ? globalDiscountVal : invState.globalDiscount;
+  var gDisc = Math.max(0, round2(Number(rawG) || 0));
+  var totalDiscount = round2(itemDiscountTotal + gDisc);
+  var netTotal = round2(subNet - gDisc);
   return {
     lines: lines,
     totalUnits: totalUnits,
     grossTotal: grossTotal,
     itemDiscountTotal: itemDiscountTotal,
-    globalDisc: 0,
-    totalDiscount: itemDiscountTotal,
-    netTotal: round2(grossTotal - itemDiscountTotal),
+    subNet: subNet,
+    globalDisc: gDisc,
+    totalDiscount: totalDiscount,
+    netTotal: netTotal,
     totalCost: totalCost,
-    profit: round2((grossTotal - itemDiscountTotal) - totalCost),
+    profit: round2(netTotal - totalCost),
     hasZeroCost: hasZeroCost
   };
 }
@@ -2356,8 +2472,11 @@ function loadActiveInvoice(){
         });
       }
       invState.paymentMethod = PAY_METHODS.indexOf(st.paymentMethod) >= 0 ? st.paymentMethod : '';
+      invState.globalDiscount = (st.globalDiscount && Number(st.globalDiscount) > 0) ? round2(st.globalDiscount) : 0;
     }
   } catch(_){}
+  var gInp = $('invGlobalDiscInput');
+  if(gInp) gInp.value = invState.globalDiscount > 0 ? String(invState.globalDiscount) : '';
   paintPaymentButtons();
 }
 function paintPaymentButtons(){
@@ -2460,6 +2579,12 @@ function commitEntryToInvoice(newEntry){
   saveActiveInvoice();
   resetEntryInputs();
   renderInvoiceTable();
+  var mAfterItem = computeInvoiceMetrics(invState.items, invState.globalDiscount);
+  if(mAfterItem.lines.length > 0 && mAfterItem.profit === 0){
+    setStatus('warn', 'تنبيه: صافي الربح يساوي 0 (بدون ربح وبدون خسارة) — يمكنك البيع.');
+  } else if($('statusWrap').className === 'warn' && $('statusText').textContent.indexOf('صافي الربح يساوي 0') !== -1){
+    setStatus('', '');
+  }
   if(navigator.vibrate) try { navigator.vibrate(14); } catch(_){}
   $('invCodeInput').focus();
 }
@@ -2599,10 +2724,33 @@ function addOrUpdateInvoiceItem(){
 function renderInvoiceTable(){
   var tbody = $('invTbody');
   var emptyMsg = $('invTblEmpty');
-  var m = computeInvoiceMetrics(invState.items);
+  var m = computeInvoiceMetrics(invState.items, invState.globalDiscount);
 
   $('invTotalUnits').textContent = fmt(m.totalUnits);
   $('invTotalNet').textContent = fmt(m.netTotal);
+
+  var pBox = $('invProfitBox');
+  var pVal = $('invTotalProfit');
+  var pTag = $('invProfitTag');
+  if(pBox && pVal && pTag){
+    pBox.classList.remove('profitable', 'zero-profit', 'loss-profit');
+    if(!m.lines.length){
+      pVal.textContent = '0';
+      pTag.textContent = '';
+    } else {
+      pVal.textContent = fmt(m.profit);
+      if(m.profit > 0){
+        pBox.classList.add('profitable');
+        pTag.textContent = '';
+      } else if(m.profit === 0){
+        pBox.classList.add('zero-profit');
+        pTag.textContent = 'بدون ربح';
+      } else {
+        pBox.classList.add('loss-profit');
+        pTag.textContent = 'خسارة!';
+      }
+    }
+  }
 
   if(!m.lines.length){
     tbody.innerHTML = '';
@@ -2747,6 +2895,31 @@ function resetInvoiceCounter(){
   });
 }
 
+function checkInvoiceProfitAllowed(m){
+  if(!m || !m.lines || !m.lines.length) return true;
+  var profitBeforeGlobal = round2(m.subNet - m.totalCost);
+  if(m.profit < 0){
+    if(m.globalDisc > 0 && profitBeforeGlobal >= 0){
+      showGuardAlert(
+        'الخصم يسبب خسارة',
+        'مجموع الخصم على الفاتورة (' + fmt(m.globalDisc) + ') أكبر من مجموع ربحك (' + fmt(profitBeforeGlobal) + ') ويسبب خسارة قدرها (' + fmt(Math.abs(m.profit)) + '). يمنع البيع بخسارة!',
+        $('invDiscountRow'),
+        false
+      );
+      triggerFieldWarn($('invGlobalDiscInput'), true);
+    } else {
+      showGuardAlert(
+        'تنبيه: الفاتورة فيها خسارة',
+        'إجمالي سعر البيع أقل من سعر الشراء ويسبب خسارة قدرها (' + fmt(Math.abs(m.profit)) + '). يمنع البيع بخسارة!',
+        $('invProfitBox'),
+        false
+      );
+    }
+    return false;
+  }
+  return true;
+}
+
 function markInvoicePaid(){
   clearFieldWarnings();
   if(!invState.items.length){
@@ -2767,6 +2940,32 @@ function markInvoicePaid(){
     );
     return;
   }
+  var rawDiscStr = String($('invGlobalDiscInput').value || '').trim();
+  var parsedDisc = rawDiscStr === '' ? 0 : Number(rawDiscStr);
+  if(rawDiscStr !== '' && (isNaN(parsedDisc) || parsedDisc < 0)){
+    showGuardAlert(
+      'قيمة الخصم غير صحيحة',
+      'يجب أن يكون الخصم على الفاتورة رقماً صحيحاً (0 أو أكثر).',
+      $('invDiscountRow'),
+      false
+    );
+    triggerFieldWarn($('invGlobalDiscInput'), true);
+    return;
+  }
+
+  var m = computeInvoiceMetrics(invState.items, parsedDisc);
+  if(m.globalDisc > m.subNet){
+    showGuardAlert(
+      'الخصم أكبر من إجمالي الفاتورة',
+      'قيمة الخصم (' + fmt(m.globalDisc) + ') أكبر من مجموع الفاتورة (' + fmt(m.subNet) + '). عدّل قيمة الخصم أولاً.',
+      $('invDiscountRow'),
+      false
+    );
+    triggerFieldWarn($('invGlobalDiscInput'), true);
+    return;
+  }
+  if(!checkInvoiceProfitAllowed(m)) return;
+
   if(PAY_METHODS.indexOf(invState.paymentMethod) < 0){
     showGuardAlert(
       'لم تختر طريقة الدفع',
@@ -2780,7 +2979,6 @@ function markInvoicePaid(){
   var now = new Date();
   var info = commitInvoiceSeq();
   var timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  var m = computeInvoiceMetrics(invState.items);
 
   var namesPreview = m.lines.map(function(ln){
     return ln.p.n + (ln.item.qty > 1 ? (' ×' + ln.item.qty) : '');
@@ -2799,6 +2997,7 @@ function markInvoicePaid(){
         officialPrice: it.officialPrice, unitPrice: it.unitPrice, buyPrice: it.buyPrice
       };
     }),
+    globalDiscount: m.globalDisc,
     netTotal: m.netTotal,
     totalUnits: m.totalUnits,
     itemCount: m.lines.length,
@@ -2809,14 +3008,20 @@ function markInvoicePaid(){
   savedInvoices.unshift(savedRecord);
   saveSavedInvoices();
 
-  // Reset active invoice immediately with NO payment method pre-selected
-  invState = { items: [], paymentMethod: '' };
+  // Reset active invoice immediately with NO payment method pre-selected and 0 discount
+  invState = { items: [], paymentMethod: '', globalDiscount: 0 };
+  $('invGlobalDiscInput').value = '';
+  $('invDiscountRow').classList.remove('field-warn', 'field-amber');
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
   renderInvoiceTable();
   updateInvoiceCounterUI();
-  setStatus('ok', 'تم حفظ الفاتورة #' + savedRecord.num + ' (' + fmt(savedRecord.netTotal) + ' · ' + chosenPay + ') في الفواتير المحفوظة.');
+  if(m.profit === 0){
+    setStatus('warn', 'تم حفظ الفاتورة #' + savedRecord.num + ' (' + fmt(savedRecord.netTotal) + ' · ' + chosenPay + ') — تنبيه: بيعت بدون ربح وبدون خسارة (صافي الربح = 0).');
+  } else {
+    setStatus('ok', 'تم حفظ الفاتورة #' + savedRecord.num + ' (' + fmt(savedRecord.netTotal) + ' · ' + chosenPay + ') في الفواتير المحفوظة.');
+  }
   $('invCodeInput').focus();
 }
 
@@ -2840,7 +3045,7 @@ function shareSavedInvoicePdf(invId){
     return;
   }
 
-  var m = computeInvoiceMetrics(rec.items || []);
+  var m = computeInvoiceMetrics(rec.items || [], rec.globalDiscount || 0);
   var invMeta = { num: rec.num, date: rec.date, time: rec.time };
   var pdfFile;
   try {
@@ -2919,7 +3124,7 @@ async function confirmPdfDownload(){
       btn.textContent = 'جارٍ التحميل…';
       await preloadPdfFonts();
     }
-    var m = computeInvoiceMetrics(rec.items || []);
+    var m = computeInvoiceMetrics(rec.items || [], rec.globalDiscount || 0);
     var invMeta = { num: rec.num, date: rec.date, time: rec.time };
     var pdfFile = renderInvoicePdfFile(m, invMeta, $('pdfNameInput').value, rec.paymentMethod, '');
     downloadBlobFile(pdfFile);
@@ -3075,7 +3280,30 @@ function holdCurrentInvoice(){
     );
     return;
   }
-  var m = computeInvoiceMetrics(invState.items);
+  var rawDiscStrH = String($('invGlobalDiscInput').value || '').trim();
+  var parsedDiscH = rawDiscStrH === '' ? 0 : Number(rawDiscStrH);
+  if(rawDiscStrH !== '' && (isNaN(parsedDiscH) || parsedDiscH < 0)){
+    showGuardAlert(
+      'قيمة الخصم غير صحيحة',
+      'يجب أن يكون الخصم على الفاتورة رقماً صحيحاً (0 أو أكثر).',
+      $('invDiscountRow'),
+      false
+    );
+    triggerFieldWarn($('invGlobalDiscInput'), true);
+    return;
+  }
+  var m = computeInvoiceMetrics(invState.items, parsedDiscH);
+  if(m.globalDisc > m.subNet){
+    showGuardAlert(
+      'الخصم أكبر من إجمالي الفاتورة',
+      'قيمة الخصم (' + fmt(m.globalDisc) + ') أكبر من مجموع الفاتورة (' + fmt(m.subNet) + ').',
+      $('invDiscountRow'),
+      false
+    );
+    triggerFieldWarn($('invGlobalDiscInput'), true);
+    return;
+  }
+  if(!checkInvoiceProfitAllowed(m)) return;
   var now = new Date();
   var timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   var namesPreview = m.lines.slice(0, 3).map(function(ln){
@@ -3088,6 +3316,7 @@ function holdCurrentInvoice(){
     label: 'فاتورة معلّقة #' + (heldInvoices.length + 1),
     items: invState.items.slice(),
     paymentMethod: PAY_METHODS.indexOf(invState.paymentMethod) >= 0 ? invState.paymentMethod : '',
+    globalDiscount: m.globalDisc,
     netTotal: m.netTotal,
     totalUnits: m.totalUnits,
     itemCount: m.lines.length,
@@ -3096,7 +3325,9 @@ function holdCurrentInvoice(){
   });
   saveHeldInvoices();
 
-  invState = { items: [], paymentMethod: '' };
+  invState = { items: [], paymentMethod: '', globalDiscount: 0 };
+  $('invGlobalDiscInput').value = '';
+  $('invDiscountRow').classList.remove('field-warn', 'field-amber');
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
@@ -3116,7 +3347,7 @@ function resumeHeldInvoice(heldId){
 
   // If active invoice has items, automatically hold it so nothing is lost
   if(invState.items.length > 0){
-    var mCur = computeInvoiceMetrics(invState.items);
+    var mCur = computeInvoiceMetrics(invState.items, invState.globalDiscount);
     var now = new Date();
     var tStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     heldInvoices.unshift({
@@ -3124,6 +3355,7 @@ function resumeHeldInvoice(heldId){
       label: 'فاتورة معلّقة #' + (heldInvoices.length + 1),
       items: invState.items.slice(),
       paymentMethod: PAY_METHODS.indexOf(invState.paymentMethod) >= 0 ? invState.paymentMethod : '',
+      globalDiscount: mCur.globalDisc,
       netTotal: mCur.netTotal,
       totalUnits: mCur.totalUnits,
       itemCount: mCur.lines.length,
@@ -3145,8 +3377,10 @@ function resumeHeldInvoice(heldId){
         buyPrice: p ? p.b : round2(it.buyPrice || 0)
       };
     }),
-    paymentMethod: PAY_METHODS.indexOf(target.paymentMethod) >= 0 ? target.paymentMethod : ''
+    paymentMethod: PAY_METHODS.indexOf(target.paymentMethod) >= 0 ? target.paymentMethod : '',
+    globalDiscount: (target.globalDiscount && Number(target.globalDiscount) > 0) ? round2(target.globalDiscount) : 0
   };
+  $('invGlobalDiscInput').value = invState.globalDiscount > 0 ? String(invState.globalDiscount) : '';
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
@@ -3533,12 +3767,57 @@ $('clearInvBtn').onclick = openClearInvModal;
 $('cancelClearInvBtn').onclick = closeClearInvModal;
 $('confirmClearInvBtn').onclick = function(){
   closeClearInvModal();
-  invState = { items: [], paymentMethod: '' };
+  invState = { items: [], paymentMethod: '', globalDiscount: 0 };
+  $('invGlobalDiscInput').value = '';
+  $('invDiscountRow').classList.remove('field-warn', 'field-amber');
   saveActiveInvoice();
   paintPaymentButtons();
   resetEntryInputs();
   renderInvoiceTable();
 };
+
+$('invGlobalDiscInput').addEventListener('input', function(){
+  $('invDiscountRow').classList.remove('field-warn', 'field-amber');
+  $('invGlobalDiscInput').classList.remove('field-warn');
+  var raw = String($('invGlobalDiscInput').value || '').trim();
+  if(raw === ''){
+    invState.globalDiscount = 0;
+  } else {
+    var val = Number(raw);
+    if(isNaN(val) || val < 0){
+      $('invDiscountRow').classList.add('field-warn');
+      invState.globalDiscount = 0;
+    } else {
+      invState.globalDiscount = round2(val);
+      if(invState.items.length > 0){
+        var mCheck = computeInvoiceMetrics(invState.items, invState.globalDiscount);
+        if(invState.globalDiscount > mCheck.subNet || mCheck.profit < 0){
+          $('invDiscountRow').classList.add('field-warn');
+        } else if(mCheck.profit === 0){
+          $('invDiscountRow').classList.add('field-amber');
+          setStatus('warn', 'تنبيه: مجموع الخصم يساوي ربحك (صافي الربح = 0 بدون خسارة) — يمكنك البيع.');
+        } else if($('statusWrap').className === 'warn' && $('statusText').textContent.indexOf('صافي الربح') !== -1){
+          setStatus('', '');
+        }
+      }
+    }
+  }
+  saveActiveInvoice();
+  renderInvoiceTable();
+});
+$('invGlobalDiscInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(invState.items.length > 0){
+      var mNow = computeInvoiceMetrics(invState.items, invState.globalDiscount);
+      if(!checkInvoiceProfitAllowed(mNow)) return;
+      if(mNow.profit === 0){
+        setStatus('warn', 'تنبيه: صافي الربح يساوي 0 (بدون ربح وبدون خسارة) — يمكنك البيع.');
+      }
+    }
+    $('invGlobalDiscInput').blur();
+  }
+});
 $('clearInvModal').addEventListener('click', function(e){
   if(e.target === $('clearInvModal')) closeClearInvModal();
 });
@@ -3598,7 +3877,9 @@ $('reset').onclick = function(){
     onConfirm: async function(){
       await storageClear();
       setData([], '', '');
-      invState = { items: [], paymentMethod: '' };
+      invState = { items: [], paymentMethod: '', globalDiscount: 0 };
+      $('invGlobalDiscInput').value = '';
+  $('invDiscountRow').classList.remove('field-warn', 'field-amber');
       saveActiveInvoice();
       paintPaymentButtons();
       resetEntryInputs();
